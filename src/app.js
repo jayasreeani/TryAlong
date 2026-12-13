@@ -8,9 +8,10 @@ var TA_PATCH = {
   "detective.js": [
     ['view = { n: a, c: i || 0 }; render();', 'view = { n: a, c: i || 0, s: b.dataset.s || view.s }; render();'],
     ['if (a === "close") {', 'if (a === "close") { return closeCase(i); }\n    if (false) {'],
-    ['cur === "dash" || cur === "mission" || cur === "case" ? "dash" : cur', 'cur === "mission" || cur === "case" ? "mission" : cur'],
+    ['cur === "dash" || cur === "mission" || cur === "case" ? "dash" : cur', 'cur === "mission" || cur === "case" ? "explore" : cur'],
+    ['view.n === "prog" ? prog() : dash()', 'view.n === "prog" ? prog() : view.n === "explore" ? explore() : dash()'],
     [/ST\.notes\[view\.c\]/g, 'ST.notes[sid() + view.c]'],
-    ['[["Home", "home", "home"], ["My Learning", "learn", "learn"], ["Challenges", "chal", "dash"], ["Achievements", "ach", "prog"], ["Profile", "prof", "soon"], ["Settings", "set", "soon"]]', '[["Home", "home", "dash"], ["Missions", "chal", "mission"], ["Learning Library", "learn", "learn"], ["Achievements", "ach", "prog"], ["Profile", "prof", "soon"]]'],
+    ['[["Home", "home", "home"], ["My Learning", "learn", "learn"], ["Challenges", "chal", "dash"], ["Achievements", "ach", "prog"], ["Profile", "prof", "soon"], ["Settings", "set", "soon"]]', '[["Home", "home", "dash"], ["Challenges", "chal", "explore"], ["My Learning", "ach", "prog"], ["Learning Library", "learn", "learn"], ["Profile", "prof", "soon"]]'],
     [/\}\)\(\);\s*$/, "__SERIES__\n})();\n"]
   ],
   "skillhub.js": [
