@@ -90,68 +90,15 @@ function closeCase(i) {
   toast(i === last ? "Series complete! +100 pts earned" : SER[s].word + " " + (i + 1) + " complete \u00B7 +20 pts");
 }
 
-/* Rich layered editorial cover artwork for each series card */
-function seriesArt(k) {
-  if (k === "scrum") {
-    return '<svg class="art" viewBox="0 0 360 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
-      '<defs><linearGradient id="scBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ECE8FF"/><stop offset="100%" stop-color="#DBD4FF"/></linearGradient></defs>' +
-      '<rect width="360" height="160" fill="url(#scBg)"/>' +
-      '<circle cx="315" cy="24" r="78" fill="#5B3DF5" opacity=".10"/>' +
-      '<circle cx="48" cy="148" r="64" fill="#19B38A" opacity=".10"/>' +
-      /* Ascending sprint steps */
-      '<rect x="74" y="118" width="54" height="22" rx="6" fill="#FFFFFF" stroke="#D5CEFB" stroke-width="1.5"/>' +
-      '<rect x="128" y="96" width="58" height="44" rx="6" fill="#FFFFFF" stroke="#D5CEFB" stroke-width="1.5"/>' +
-      '<rect x="186" y="74" width="66" height="66" rx="7" fill="#FFFFFF" stroke="#C8BFFA" stroke-width="1.5"/>' +
-      '<rect x="86" y="126" width="28" height="5" rx="2.5" fill="#C4BAFA"/>' +
-      '<rect x="140" y="106" width="32" height="5" rx="2.5" fill="#5B3DF5" opacity=".55"/>' +
-      '<rect x="140" y="116" width="22" height="5" rx="2.5" fill="#C4BAFA"/>' +
-      '<rect x="198" y="86" width="40" height="6" rx="3" fill="#5B3DF5"/>' +
-      '<rect x="198" y="98" width="28" height="5" rx="2.5" fill="#19B38A"/>' +
-      '<rect x="198" y="109" width="36" height="5" rx="2.5" fill="#C4BAFA"/>' +
-      /* Bullseye target on top step */
-      '<circle cx="219" cy="48" r="24" fill="#15123F"/>' +
-      '<circle cx="219" cy="48" r="16" fill="#FFFFFF"/>' +
-      '<circle cx="219" cy="48" r="10" fill="#5B3DF5"/>' +
-      '<circle cx="219" cy="48" r="4" fill="#FFD84D"/>' +
-      /* Floating sticky card */
-      '<rect x="268" y="42" width="62" height="46" rx="10" fill="#FFF8E6" stroke="#F0D999" stroke-width="1.5" transform="rotate(4 299 65)"/>' +
-      '<path d="M280 58l5 5 10-10" fill="none" stroke="#19B38A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>' +
-      '<rect x="299" y="57" width="20" height="5" rx="2.5" fill="#1B1740" opacity=".45"/>' +
-      '<rect x="280" y="71" width="36" height="5" rx="2.5" fill="#1B1740" opacity=".25"/>' +
-    '</svg>';
-  }
-  if (k === "detective") {
-    return '<svg class="art" viewBox="0 0 360 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
-      '<defs><linearGradient id="dtBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#15123F"/><stop offset="100%" stop-color="#292278"/></linearGradient></defs>' +
-      '<rect width="360" height="160" fill="url(#dtBg)"/>' +
-      /* Circuit traces */
-      '<g stroke="#5B3DF5" stroke-width="2" opacity=".6" fill="none">' +
-        '<path d="M24 52h84l14 14"/><path d="M24 108h72l22-22"/>' +
-        '<path d="M336 52h-84l-14 14"/><path d="M336 108h-76l-20-20"/>' +
-        '<path d="M180 12v32"/><path d="M180 118v32"/>' +
-      '</g>' +
-      '<circle cx="180" cy="80" r="56" fill="#5B3DF5" opacity=".24"/>' +
-      /* AI Chip */
-      '<rect x="148" y="48" width="64" height="64" rx="14" fill="#1F1A60" stroke="#7E67FF" stroke-width="2.2"/>' +
-      '<text x="180" y="88" text-anchor="middle" font-family="Bricolage Grotesque,sans-serif" font-size="26" font-weight="800" fill="#FFFFFF">AI</text>' +
-      /* Magnifying glass over chip */
-      '<circle cx="180" cy="80" r="44" fill="none" stroke="#FFD84D" stroke-width="5"/>' +
-      '<circle cx="180" cy="80" r="39" fill="none" stroke="#FFFFFF" stroke-opacity=".35" stroke-width="1.5"/>' +
-      '<path d="M213 111l30 28" stroke="#FFD84D" stroke-width="8" stroke-linecap="round"/>' +
-      '<circle cx="294" cy="36" r="4" fill="#FFD84D"/><circle cx="72" cy="34" r="3" fill="#19B38A"/>' +
-    '</svg>';
-  }
-  return '<svg class="art" viewBox="0 0 360 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
-    '<defs><linearGradient id="auBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFF8E6"/><stop offset="100%" stop-color="#F1EFFF"/></linearGradient></defs>' +
-    '<rect width="360" height="160" fill="url(#auBg)"/>' +
-    '<path d="M76 84h208" stroke="#C8C2EB" stroke-width="3" stroke-dasharray="6 6"/>' +
-    '<rect x="58" y="60" width="54" height="48" rx="14" fill="#FFFFFF" stroke="#DFDBF5" stroke-width="1.5"/>' +
-    '<circle cx="85" cy="84" r="10" fill="#ECE8FF"/><circle cx="85" cy="84" r="4" fill="#6B6896"/>' +
-    '<rect x="153" y="54" width="60" height="60" rx="16" fill="#FFFFFF" stroke="#D5CEFB" stroke-width="1.8"/>' +
-    '<circle cx="183" cy="84" r="14" fill="#FFF1BF"/><circle cx="183" cy="84" r="6" fill="#6B6896"/>' +
-    '<rect x="254" y="60" width="54" height="48" rx="14" fill="#FFFFFF" stroke="#DFDBF5" stroke-width="1.5"/>' +
-    '<path d="M273 84l6 6 12-12" fill="none" stroke="#19B38A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".65"/>' +
-  '</svg>';
+/* Studio artwork covers matching the Try Along HTML preview */
+var SER_IMG = {
+  scrum: "assets/thumb_scrum_master.jpg",
+  detective: "assets/thumb_ai_detective.jpg",
+  auto: "assets/thumb_automation.jpg"
+};
+function seriesArt(k, alt) {
+  var src = SER_IMG[k] || SER_IMG.scrum;
+  return '<img class="art" src="' + src + '" alt="' + esc(alt || "") + '" loading="lazy">';
 }
 
 /* ---------- Screen 1: Home ---------- */
@@ -198,24 +145,29 @@ function dash() {
 
   return topbar(greeting, "Real problems. Real AI. Try along.") +
 
-    /* Hero Banner */
+    /* Hero Banner (Matching tryalong_redesign_preview.html) */
     '<section class="hero" aria-label="Featured practical series">' +
-      bgScene() +
+      '<img class="hbg" src="assets/hero_detective.jpg" alt="" aria-hidden="true">' +
+      '<div class="hscrim" aria-hidden="true"></div>' +
       '<div class="cp">' +
         '<span class="chip">' + ic("spark", 14, 2.2) + 'Flagship series \u00B7 Popular</span>' +
         '<h1>Scrum Master <em>Survival</em></h1>' +
         '<p>Real problems a Scrum Master faces, solved with AI. Seven short lessons, each with a challenge you try on your own work.</p>' +
-        '<div class="hero-notes">' +
-          '<span class="hnote"><i></i>5\u20137 min per lesson</span>' +
-          '<span class="hnote"><i></i>7 real challenges</span>' +
-          '<span class="hnote"><i></i>Hands-on AI practice</span>' +
-        '</div>' +
-        '<div class="hero-act">' +
-          '<button type="button" class="cta" data-a="mission" data-s="scrum">' + (d.length ? "Continue series" : "Start") + ic("arrow", 18, 2.5) + '</button>' +
-          '<span class="hero-meta">' + d.length + ' of ' + n + ' lessons completed</span>' +
+        '<div class="sticky-row">' +
+          '<span class="stnote">Spot the Problem</span>' +
+          '<span class="stnote">Explore AI</span>' +
+          '<span class="stnote">Try &amp; Solve</span>' +
         '</div>' +
       '</div>' +
-      '<div class="dt">' + det(280) + '</div>' +
+      '<div class="paper-col">' +
+        '<div class="paper-note">' +
+          '<h4>Your Mission:</h4>' +
+          '<div class="paper-item"><span class="check-gold">\u2713</span> Pick a real work problem</div>' +
+          '<div class="paper-item"><span class="check-gold">\u2713</span> Follow the AI approach</div>' +
+          '<div class="paper-item"><span class="check-gold">\u2713</span> Try it on your own work</div>' +
+        '</div>' +
+        '<button type="button" class="cta" style="width:100%" data-a="mission" data-s="scrum">' + (d.length ? "Continue series" : "Start") + ic("arrow", 18, 2.5) + '</button>' +
+      '</div>' +
     '</section>' +
 
     /* Your Mission + Your Progress */
@@ -226,7 +178,7 @@ function dash() {
           '<div class="ym-steps"><div class="bar v"><i style="width:' + pct + '%"></i></div><span>' + d.length + ' / ' + n + ' lessons</span></div>' +
         '</div>' +
         '<div class="ym-body">' +
-          '<div class="ym-emblem">' + ic(cur ? "chal" : "ach", 38, 1.9) + '</div>' +
+          '<div class="ym-emblem"><img src="' + (cur ? 'assets/thumb_scrum_master.jpg' : 'assets/thumb_ai_detective.jpg') + '" alt=""></div>' +
           '<div class="ym-copy">' +
             (cur
               ? '<div class="ym-meta"><span class="mpill">Lesson ' + (nx + 1) + ' of ' + n + '</span><span>' + ic("clock", 14, 2.2) + ' ' + cur[3] + ' min</span><span>Scrum Master Survival</span></div>' +
@@ -265,12 +217,13 @@ function dash() {
       '<div class="sg">' + cards + '</div>' +
     '</section>' +
 
-    /* How every lesson works */
+    /* How It Works (Connected 4-Step Flow from tryalong_redesign_preview.html) */
     '<section aria-label="How every lesson works">' +
       '<div class="sec-h"><div><h3>How every lesson works</h3></div></div>' +
-      '<div class="g4">' +
-        steps.map(function (s) {
-          return '<div class="card st"><div class="st-top"><span class="tile" style="background:' + s[3] + ';color:' + s[4] + '">' + ic(s[5], 22, 2.2) + '</span><span class="st-num">' + s[0] + '</span></div><b>' + s[1] + '</b><p>' + s[2] + '</p></div>';
+      '<div class="how-card">' +
+        steps.map(function (s, idx) {
+          return '<div class="how-step"><span class="how-circle" style="background:' + s[3] + ';color:' + s[4] + '">' + ic(s[5], 24, 2.2) + '</span><b>' + (idx + 1) + '. ' + s[1] + '</b><p>' + s[2] + '</p></div>' +
+            (idx < steps.length - 1 ? '<div class="how-arrow" aria-hidden="true">\u2192</div>' : '');
         }).join("") +
       '</div>' +
     '</section>';
@@ -297,9 +250,7 @@ function mission() {
     '</button>';
   }).join("");
 
-  var artBox = s === "detective"
-    ? '<div class="pic" style="background:radial-gradient(circle at 50% 45%,#2A2378,#15123F);align-items:flex-end;padding-top:14px">' + det(196) + '</div>'
-    : '<div class="pic">' + seriesArt(s) + '</div>';
+  var artBox = '<div class="pic">' + seriesArt(s, x.name) + '</div>';
 
   return '<nav class="crumb" aria-label="Breadcrumb"><button type="button" class="clink" data-a="dash">Home</button><span aria-hidden="true">/</span><span style="color:#1B1740">' + esc(x.name) + '</span></nav>' +
     '<section class="mh">' +
@@ -348,12 +299,10 @@ function kase(i) {
       '<p>' + esc(c[1]) + '</p>' +
     '</header>' +
 
-    /* Video area placeholder */
+    /* Video area placeholder with real workplace scene backdrop */
     '<section class="vid" aria-label="Lesson video">' +
-      '<svg viewBox="0 0 800 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%">' +
-        '<circle cx="670" cy="60" r="210" fill="#2A227A" opacity=".55"/>' +
-        '<circle cx="110" cy="360" r="160" fill="#5B3DF5" opacity=".18"/>' +
-      '</svg>' +
+      '<img class="vbg" src="' + (s === "detective" ? 'assets/thumb_ai_detective.jpg' : 'assets/lesson_retro.jpg') + '" alt="" aria-hidden="true">' +
+      '<div class="vscrim" aria-hidden="true"></div>' +
       '<div class="pb">' +
         '<i>' + ic("play", 32) + '</i>' +
         '<b>Video coming soon</b>' +
