@@ -332,6 +332,8 @@ function kase(i) {
       '</div>' +
     '</section>' +
 
+    (s === "scrum" && i === 0 ? plannerHTML() : "") +
+
     /* Footer navigation */
     '<div class="ft">' +
       (i > 0
@@ -414,5 +416,196 @@ function banner() {
   b.onclick = function () { open("dash"); };
   host.parentNode.insertBefore(b, host.nextSibling);
 }
+
+/* ---------- Lesson 1 planner tool (Scrum Master Survival, lesson 1) ---------- */
+var PL_SAMPLE = [["PAY-1", "Reset password flow", 5, "High"], ["PAY-2", "Statement download", 8, "High"], ["PAY-3", "Dark mode", 3, "Low"], ["PAY-4", "Contact form spam filter", 5, "Medium"], ["PAY-5", "Rebuild search", 13, "Medium"]];
+var PL_RANK = { High: 0, Medium: 1, Low: 2 };
+
+function plState() {
+  if (!ST.pl) ST.pl = { mem: 5, days: 10, leave: 6, sup: 5, vel: 27, buf: 10, items: PL_SAMPLE.map(function (r) { return r.slice(); }), ran: false, tab: "plan" };
+  return ST.pl;
+}
+
+function plPlan(d) {
+  var num = function (v) { return parseFloat(v) || 0; };
+  var mem = num(d.mem), days = num(d.days), leave = num(d.leave), sup = num(d.sup), vel = num(d.vel), buf = num(d.buf);
+  if (!(mem > 0 && days > 0 && vel > 0)) return { err: "Enter the number of developers, the days in the sprint and your average velocity." };
+  var full = mem * days, cap = full - leave - sup;
+  if (cap <= 0) return { err: "Leave and support take all the days. Check the numbers." };
+  var scaled = vel * cap / full, ceil = Math.floor(scaled * (1 - buf / 100));
+  var items = d.items.map(function (r, i) { return { id: (r[0] || "").trim() || "Item " + (i + 1), name: (r[1] || "").trim(), pts: num(r[2]), pri: r[3], ord: i }; })
+    .filter(function (x) { return x.name || x.pts; });
+  items.sort(function (a, b) { return PL_RANK[a.pri] - PL_RANK[b.pri] || a.ord - b.ord; });
+  var total = 0, inn = [], out = [];
+  items.forEach(function (x) {
+    if (x.pts > 8) { out.push([x, "Over 8 points, too big to plan as one item. Split it into smaller stories first."]); return; }
+    if (total + x.pts <= ceil) { total += x.pts; inn.push([x, total]); }
+    else out.push([x, x.pri + " priority, and no room left: adding it would make " + (total + x.pts) + " points, above the " + ceil + "-point limit."]);
+  });
+  return { d: d, mem: mem, days: days, leave: leave, sup: sup, vel: vel, buf: buf, full: full, cap: cap, scaled: scaled, ceil: ceil, total: total, inn: inn, out: out, items: items };
+}
+
+function plPromptText(p) {
+  var lines = p.d.items.filter(function (r) { return r[1] || r[2]; }).map(function (r) { return (r[0] || "") + " " + (r[1] || "") + ", " + (parseFloat(r[2]) || 0) + " pts, " + r[3]; }).join("\n");
+  return "You are helping a Scrum Master plan a " + p.days + "-day sprint.\n\nTeam capacity: " + p.mem + " developers × " + p.days + " days = " + p.full + " person-days. Subtract " + p.leave + " days leave and " + p.sup + " days production support, leaving " + p.cap + " person-days.\nOur average velocity over the last 3 sprints is " + p.vel + " points. Keep about " + p.buf + "% spare room for bugs.\n\nBacklog (ID, item, story points, priority):\n" + lines + "\n\nPick the items that fit one sprint, show your arithmetic, and list what you left out and why. Flag any item over 8 points as too big. Do not guess facts that are not above.";
+}
+
+function plRowsHTML() {
+  var P = plState();
+  return P.items.map(function (r, i) {
+    return '<tr>' +
+      '<td style="width:78px"><input aria-label="ID" data-pl="row" data-r="' + i + '" data-k="0" value="' + esc(r[0]) + '"></td>' +
+      '<td><input aria-label="Item" data-pl="row" data-r="' + i + '" data-k="1" value="' + esc(r[1]) + '"></td>' +
+      '<td style="width:74px"><input aria-label="Points" type="number" min="0" data-pl="row" data-r="' + i + '" data-k="2" value="' + esc(r[2]) + '"></td>' +
+      '<td style="width:104px"><select aria-label="Priority" data-pl="row" data-r="' + i + '" data-k="3">' + ["High", "Medium", "Low"].map(function (o) { return '<option' + (o === r[3] ? " selected" : "") + '>' + o + '</option>'; }).join("") + '</select></td>' +
+      '<td style="width:34px"><button type="button" class="pl-x" aria-label="Remove item" data-pla="rm" data-r="' + i + '">×</button></td>' +
+      '</tr>';
+  }).join("");
+}
+
+function plOutHTML() {
+  var P = plState();
+  var tabs = '<div class="pl-tabs" role="tablist"><button type="button" class="pl-tab" role="tab" data-pla="tab" data-t="plan" aria-selected="' + (P.tab !== "prompt") + '">Your sprint plan</button><button type="button" class="pl-tab" role="tab" data-pla="tab" data-t="prompt" aria-selected="' + (P.tab === "prompt") + '">Prompt for any AI chat</button></div>';
+  if (!P.ran) return '<div class="pl-empty"><b>Your plan appears here</b><br>Press Plan my sprint. Then change a number, such as adding more leave, and plan again.</div>';
+  var p = plPlan(P);
+  if (p.err) return '<div class="pl-warn">' + esc(p.err) + '</div>';
+  if (P.tab === "prompt") {
+    return tabs + '<h3 class="pl-h">Copy this into Claude, ChatGPT or Copilot</h3><p class="pl-sub">Built from your inputs. It is the same job the planner just did, done by an AI.</p>' +
+      '<textarea class="pl-pr" id="dxPlPrompt" readonly>' + esc(plPromptText(p)) + '</textarea>' +
+      '<div class="pl-row"><button type="button" class="pl-btn" data-pla="copy">Copy prompt</button><span id="dxPlCopied" class="pl-ok"></span></div>';
+  }
+  return tabs +
+    '<div class="pl-chips"><div class="pl-chip"><b>' + p.cap + '</b><span>person-days available</span></div><div class="pl-chip"><b>' + p.ceil + '</b><span>point limit</span></div><div class="pl-chip"><b>' + p.total + '</b><span>points planned</span></div></div>' +
+    '<div class="pl-math"><div><span>Full capacity</span><span>' + p.mem + ' × ' + p.days + ' = ' + p.full + ' days</span></div>' +
+    '<div><span>Less leave and support</span><span>− ' + (p.leave + p.sup) + ' days</span></div>' +
+    '<div class="t"><span>Available</span><span>' + p.cap + ' days</span></div>' +
+    '<div><span>Velocity scaled to capacity</span><span>' + p.vel + ' × ' + p.cap + ' ÷ ' + p.full + ' = ' + p.scaled.toFixed(1) + '</span></div>' +
+    '<div class="t"><span>After ' + p.buf + '% spare room</span><span>limit ' + p.ceil + ' points</span></div></div>' +
+    '<div class="pl-sec">In the sprint (' + p.inn.length + ')</div>' +
+    (p.inn.length ? p.inn.map(function (a) { var x = a[0]; return '<div class="pl-item in"><span class="id">' + esc(x.id) + '</span><span class="m">' + esc(x.name) + '<small>' + x.pri + ' priority · running total ' + a[1] + '</small></span><span class="p">' + x.pts + ' pts</span></div>'; }).join("") : '<p class="pl-sub">Nothing fits. Check the limit above.</p>') +
+    '<div class="pl-sec">Left out (' + p.out.length + ')</div>' +
+    (p.out.length ? p.out.map(function (a) { var x = a[0]; return '<div class="pl-item out"><span class="id">' + esc(x.id) + '</span><span class="m">' + esc(x.name) + '<small>' + esc(a[1]) + '</small></span><span class="p">' + x.pts + ' pts</span></div>'; }).join("") : '<p class="pl-sub">Everything fits.</p>') +
+    '<div class="pl-chk"><label for="dxPlMine"><b>Check the sums:</b> add the planned points yourself</label><div class="pl-row" style="margin-top:8px"><input id="dxPlMine" type="number" placeholder="?"><button type="button" class="pl-btn alt" data-pla="check">Check</button></div><div id="dxPlRes" class="pl-res" aria-live="polite"></div><div class="pl-sub" style="margin:6px 0 0">Always re-add what a tool or an AI gives you.</div></div>';
+}
+
+function plannerHTML() {
+  var P = plState();
+  var f = function (id, label, k, hint) { return '<div class="pl-fld"><label for="dxPl_' + k + '">' + label + '</label><input id="dxPl_' + k + '" type="number" min="0" data-pl="f" data-k="' + k + '" value="' + esc(P[k]) + '">' + (hint ? '<div class="pl-hint">' + hint + '</div>' : '') + '</div>'; };
+  return '<section class="card pl" id="dxPlanner" aria-label="Sprint Planning Optimizer">' +
+    '<div class="pl-top"><div><span class="chip">' + ic("chal", 14, 2.2) + 'Try it here</span><h2>Sprint Planning Optimizer</h2>' +
+    '<p class="pl-sub">Enter your team and backlog. The planner builds a sprint plan, shows every sum and says what it left out. The sample below is invented.</p></div></div>' +
+    '<div class="pl-grid"><div>' +
+      '<div class="pl-f">' + f("", "Developers", "mem") + f("", "Days in the sprint", "days") + f("", "Days of leave (all people)", "leave") + f("", "Days on production support", "sup") + f("", "Average velocity (points)", "vel", "Last 3 sprints") + f("", "Spare room for bugs (%)", "buf") + '</div>' +
+      '<h3 class="pl-h" style="margin-top:18px">Backlog</h3>' +
+      '<table class="pl-t" aria-label="Backlog items"><thead><tr><th>ID</th><th>Item</th><th>Points</th><th>Priority</th><th></th></tr></thead><tbody id="dxPlRows">' + plRowsHTML() + '</tbody></table>' +
+      '<div class="pl-row"><button type="button" class="pl-btn alt" data-pla="add">+ Add item</button><button type="button" class="pl-btn ghost" data-pla="sample">Load sample</button><button type="button" class="pl-btn ghost" data-pla="clear">Clear</button></div>' +
+      '<button type="button" class="pl-btn big" data-pla="go">Plan my sprint</button>' +
+    '</div><div id="dxPlOut" class="pl-out">' + plOutHTML() + '</div></div>' +
+    '<p class="pl-foot">This planner uses simple rules, not AI. The prompt tab shows how to ask an AI chat to do the same job.</p>' +
+    '</section>';
+}
+
+(function () {
+  if (document.getElementById("dxPlCss")) return;
+  var s = document.createElement("style");
+  s.id = "dxPlCss";
+  s.textContent = [
+    '#dx .pl{margin-top:22px}',
+    '#dx .pl h2{font:800 24px/1.2 "Bricolage Grotesque",Manrope,sans-serif;margin:10px 0 4px;color:#1B1740}',
+    '#dx .pl-h{font:800 17px/1.3 "Bricolage Grotesque",Manrope,sans-serif;margin:0 0 6px;color:#1B1740}',
+    '#dx .pl-sub{color:#6B6896;font-size:13.5px;font-weight:600;margin:0 0 12px}',
+    '#dx .pl-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:22px;align-items:start;margin-top:10px}',
+    '#dx .pl-f{display:grid;grid-template-columns:1fr 1fr;gap:12px}',
+    '#dx .pl-fld label{display:block;font-size:12.5px;font-weight:800;color:#6B6896;margin-bottom:4px}',
+    '#dx .pl input,#dx .pl select{width:100%;border:1.5px solid #DDD8F5;border-radius:10px;padding:9px 10px;background:#fff;font:600 14px Manrope,sans-serif;color:#1B1740}',
+    '#dx .pl input:focus,#dx .pl select:focus,#dx .pl button:focus-visible,#dx .pl textarea:focus{outline:3px solid rgba(91,61,245,.35);outline-offset:1px}',
+    '#dx .pl-hint{font-size:12px;color:#6B6896;margin-top:3px}',
+    '#dx .pl-t{width:100%;border-collapse:collapse}',
+    '#dx .pl-t th{text-align:left;font-size:12px;color:#6B6896;font-weight:800;padding:0 4px 6px}',
+    '#dx .pl-t td{padding:3px 3px}',
+    '#dx .pl-x{border:0;background:none;color:#6B6896;font-size:18px;cursor:pointer;border-radius:8px;padding:2px 8px}',
+    '#dx .pl-x:hover{background:#FFE4EC;color:#C93A52}',
+    '#dx .pl-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}',
+    '#dx .pl-btn{border:0;border-radius:12px;padding:10px 16px;font:800 14px Manrope,sans-serif;cursor:pointer;background:#5B3DF5;color:#fff}',
+    '#dx .pl-btn:hover{filter:brightness(1.08)}',
+    '#dx .pl-btn.alt{background:#ECE8FF;color:#5B3DF5}',
+    '#dx .pl-btn.ghost{background:none;color:#6B6896;padding:10px 6px}',
+    '#dx .pl-btn.big{width:100%;margin-top:14px;padding:14px}',
+    '#dx .pl-out{background:#F6F5FF;border-radius:16px;padding:16px;min-height:200px}',
+    '#dx .pl-empty{color:#6B6896;text-align:center;padding:40px 14px}',
+    '#dx .pl-empty b{color:#1B1740;font-size:16px}',
+    '#dx .pl-tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}',
+    '#dx .pl-tab{border:0;background:#ECE8FF;color:#5B3DF5;font:800 13px Manrope,sans-serif;border-radius:99px;padding:7px 14px;cursor:pointer}',
+    '#dx .pl-tab[aria-selected=true]{background:#5B3DF5;color:#fff}',
+    '#dx .pl-chips{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}',
+    '#dx .pl-chip{background:#fff;border-radius:12px;padding:10px 12px}',
+    '#dx .pl-chip b{display:block;font:800 22px "Bricolage Grotesque",sans-serif;color:#1B1740}',
+    '#dx .pl-chip span{font-size:12px;color:#6B6896;font-weight:700}',
+    '#dx .pl-math{background:#fff;border-radius:12px;padding:12px 14px;font-size:13.5px;margin-bottom:6px;font-weight:600}',
+    '#dx .pl-math div{display:flex;justify-content:space-between;gap:10px;padding:2px 0}',
+    '#dx .pl-math .t{border-top:1.5px solid #DDD8F5;margin-top:4px;padding-top:6px;font-weight:800}',
+    '#dx .pl-sec{font:800 15px "Bricolage Grotesque",sans-serif;margin:14px 0 8px;color:#1B1740}',
+    '#dx .pl-item{display:flex;gap:10px;align-items:flex-start;border-radius:12px;padding:9px 12px;margin-bottom:6px;font-weight:700}',
+    '#dx .pl-item.in{background:#D9F6EA}',
+    '#dx .pl-item.out{background:#FFE4EC}',
+    '#dx .pl-item .id{font-weight:800;min-width:54px}',
+    '#dx .pl-item .m{flex:1;min-width:0}',
+    '#dx .pl-item small{display:block;color:#6B6896;font-weight:600;font-size:12.5px}',
+    '#dx .pl-item .p{font-weight:800;white-space:nowrap}',
+    '#dx .pl-chk{background:#FFF8E6;border:1.5px solid #EFE0B4;border-radius:14px;padding:14px;margin-top:14px}',
+    '#dx .pl-chk input{width:96px}',
+    '#dx .pl-res{margin-top:8px;font-weight:700}',
+    '#dx .pl-ok{color:#0B6B51;font-weight:800}',
+    '#dx .pl-bad{color:#C93A52}',
+    '#dx .pl-warn{background:#FFE4EC;color:#C93A52;border-radius:12px;padding:10px 14px;font-weight:700}',
+    '#dx .pl-pr{width:100%;min-height:300px;border:1.5px solid #DDD8F5;border-radius:12px;padding:12px;background:#fff;font:600 12.5px/1.55 ui-monospace,Menlo,Consolas,monospace;color:#1B1740;resize:vertical}',
+    '#dx .pl-foot{margin:14px 0 0;font-size:12.5px;color:#6B6896;font-weight:600}',
+    '@media (max-width:900px){#dx .pl-grid{grid-template-columns:minmax(0,1fr)}}'
+  ].join("\n");
+  document.head.appendChild(s);
+})();
+
+(function () {
+  var rootEl = document.getElementById("dx");
+  if (!rootEl) return;
+  function refreshOut() { var o = document.getElementById("dxPlOut"); if (o) o.innerHTML = plOutHTML(); }
+  function refreshRows() { var o = document.getElementById("dxPlRows"); if (o) o.innerHTML = plRowsHTML(); }
+  rootEl.addEventListener("input", function (e) {
+    var t = e.target, kind = t.dataset && t.dataset.pl;
+    if (!kind) return;
+    var P = plState();
+    if (kind === "f") P[t.dataset.k] = t.value;
+    else if (kind === "row") P.items[+t.dataset.r][+t.dataset.k] = t.value;
+    save();
+  });
+  rootEl.addEventListener("change", function (e) {
+    var t = e.target;
+    if (t.dataset && t.dataset.pl === "row") { plState().items[+t.dataset.r][+t.dataset.k] = t.value; save(); }
+  });
+  rootEl.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-pla]");
+    if (!b) return;
+    var P = plState(), a = b.dataset.pla;
+    if (a === "add") { P.items.push(["", "", 3, "Medium"]); save(); refreshRows(); }
+    else if (a === "rm") { P.items.splice(+b.dataset.r, 1); save(); refreshRows(); }
+    else if (a === "sample") { P.items = PL_SAMPLE.map(function (r) { return r.slice(); }); save(); refreshRows(); }
+    else if (a === "clear") { P.items = []; save(); refreshRows(); }
+    else if (a === "go") { P.ran = true; P.tab = "plan"; save(); refreshOut(); }
+    else if (a === "tab") { P.tab = b.dataset.t; save(); refreshOut(); }
+    else if (a === "check") {
+      var p = plPlan(P), v = parseFloat((document.getElementById("dxPlMine") || {}).value), r = document.getElementById("dxPlRes");
+      if (!r || p.err) return;
+      if (isNaN(v)) r.textContent = "Type your total first.";
+      else if (v === p.total) r.innerHTML = '<span class="pl-ok">Correct. You and the planner both get ' + p.total + '.</span>';
+      else r.innerHTML = '<span class="pl-bad">Not a match. The planner says ' + p.total + '. Add the green items again.</span>';
+    } else if (a === "copy") {
+      var ta = document.getElementById("dxPlPrompt"), c = document.getElementById("dxPlCopied");
+      if (!ta) return;
+      ta.select();
+      var done = function (m) { if (c) c.textContent = m; };
+      try { navigator.clipboard.writeText(ta.value).then(function () { done("Copied"); }, function () { done("Select the text and copy it"); }); } catch (err) { done("Select the text and copy it"); }
+    }
+  });
+})();
 
 startApp();
