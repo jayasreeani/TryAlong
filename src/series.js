@@ -488,6 +488,24 @@ function plOutHTML() {
     '<div class="pl-chk"><label for="dxPlMine"><b>Check the sums:</b> add the planned points yourself</label><div class="pl-row" style="margin-top:8px"><input id="dxPlMine" type="number" placeholder="?"><button type="button" class="pl-btn alt" data-pla="check">Check</button></div><div id="dxPlRes" class="pl-res" aria-live="polite"></div><div class="pl-sub" style="margin:6px 0 0">Always re-add what a tool or an AI gives you.</div></div>';
 }
 
+
+var PL_BUILD_PROMPT = "Build a single-page sprint planning tool as one HTML file, with no external libraries.\n\nInputs: number of developers, days in the sprint, days of leave, days of production support, average velocity of the last 3 sprints, percentage of spare room for bugs, and a backlog table (ID, item, story points, priority High, Medium or Low) where I can add and remove rows.\n\nRules:\n- Available days = developers × sprint days − leave − support.\n- Point limit = velocity × available days ÷ full capacity days, reduced by the spare-room percentage, rounded down.\n- Sort the backlog by priority, then by the order I entered it. Add items one by one while the running total stays within the limit.\n- Items over 8 points go to Left out: too big, split first. Any other item that does not fit goes to Left out: no room, with the reason.\n\nOutput: show the arithmetic step by step, the items in the sprint with a running total, the items left out with reasons, and a box where I type my own total and the page tells me whether it matches.\n\nPre-fill it with a made-up sample project. Keep the design simple and clean. Do not guess anything that is not listed above.";
+
+function plBuildHTML() {
+  return '<div class="pl-build">' +
+    '<h3 class="pl-h">How this planner was made, and how you can make your own</h3>' +
+    '<p class="pl-sub">This tool was built by describing it to an AI assistant, not by writing code. You can do the same for your own team’s problem. Any capable assistant can do it, such as Claude, ChatGPT, Gemini or Copilot, so use whichever your company approves.</p>' +
+    '<ul class="pl-ul">' +
+      '<li><b>Claude:</b> paste the prompt and ask for an artifact. The tool appears next to the chat and you can click it straight away.</li>' +
+      '<li><b>ChatGPT:</b> paste the prompt and ask it to use canvas, or to show the page as a preview.</li>' +
+      '<li><b>Any other chat:</b> you will get code. Save it as a file ending in .html and open it in your browser.</li>' +
+    '</ul>' +
+    '<textarea class="pl-pr" id="dxPlBuild" readonly style="min-height:260px">' + esc(PL_BUILD_PROMPT) + '</textarea>' +
+    '<div class="pl-row"><button type="button" class="pl-btn" data-pla="copybuild">Copy build prompt</button><span id="dxPlBuildCopied" class="pl-ok"></span></div>' +
+    '<p class="pl-sub" style="margin-top:10px">Check what it builds with your own numbers before you rely on it, and never paste confidential company data into a public AI tool.</p>' +
+  '</div>';
+}
+
 function plannerHTML() {
   var P = plState();
   var f = function (id, label, k, hint) { return '<div class="pl-fld"><label for="dxPl_' + k + '">' + label + '</label><input id="dxPl_' + k + '" type="number" min="0" data-pl="f" data-k="' + k + '" value="' + esc(P[k]) + '">' + (hint ? '<div class="pl-hint">' + hint + '</div>' : '') + '</div>'; };
@@ -501,6 +519,7 @@ function plannerHTML() {
       '<div class="pl-row"><button type="button" class="pl-btn alt" data-pla="add">+ Add item</button><button type="button" class="pl-btn ghost" data-pla="sample">Load sample</button><button type="button" class="pl-btn ghost" data-pla="clear">Clear</button></div>' +
       '<button type="button" class="pl-btn big" data-pla="go">Plan my sprint</button>' +
     '</div><div id="dxPlOut" class="pl-out">' + plOutHTML() + '</div></div>' +
+    plBuildHTML() +
     '<p class="pl-foot">This planner uses simple rules, not AI. The prompt tab shows how to ask an AI chat to do the same job.</p>' +
     '</section>';
 }
@@ -559,6 +578,8 @@ function plannerHTML() {
     '#dx .pl-bad{color:#C93A52}',
     '#dx .pl-warn{background:#FFE4EC;color:#C93A52;border-radius:12px;padding:10px 14px;font-weight:700}',
     '#dx .pl-pr{width:100%;min-height:300px;border:1.5px solid #DDD8F5;border-radius:12px;padding:12px;background:#fff;font:600 12.5px/1.55 ui-monospace,Menlo,Consolas,monospace;color:#1B1740;resize:vertical}',
+    '#dx .pl-build{margin-top:22px;border-top:1.5px solid #E4E1F7;padding-top:18px}',
+    '#dx .pl-ul{margin:0 0 12px;padding-left:20px;font-size:13.5px;font-weight:600;color:#1B1740;line-height:1.6}',
     '#dx .pl-foot{margin:14px 0 0;font-size:12.5px;color:#6B6896;font-weight:600}',
     '@media (max-width:900px){#dx .pl-grid{grid-template-columns:minmax(0,1fr)}}'
   ].join("\n");
@@ -598,6 +619,12 @@ function plannerHTML() {
       if (isNaN(v)) r.textContent = "Type your total first.";
       else if (v === p.total) r.innerHTML = '<span class="pl-ok">Correct. You and the planner both get ' + p.total + '.</span>';
       else r.innerHTML = '<span class="pl-bad">Not a match. The planner says ' + p.total + '. Add the green items again.</span>';
+    } else if (a === "copybuild") {
+      var tb = document.getElementById("dxPlBuild"), cb = document.getElementById("dxPlBuildCopied");
+      if (!tb) return;
+      tb.select();
+      var doneB = function (m) { if (cb) cb.textContent = m; };
+      try { navigator.clipboard.writeText(tb.value).then(function () { doneB("Copied"); }, function () { doneB("Select the text and copy it"); }); } catch (err2) { doneB("Select the text and copy it"); }
     } else if (a === "copy") {
       var ta = document.getElementById("dxPlPrompt"), c = document.getElementById("dxPlCopied");
       if (!ta) return;
