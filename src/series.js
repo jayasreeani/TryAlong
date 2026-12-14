@@ -320,15 +320,7 @@ function kase(i) {
           '<div><b>2</b><span>Follow the AI solution</span></div>' +
           '<div><b>3</b><span>Try it yourself</span></div>' +
         '</div>')) +
-      '</div>' +
-
-      '<div class="card notes-card">' +
-        '<div class="notes-head">' +
-          '<label for="dxNote">Your notes and result</label>' +
-          '<span id="dxSaved" class="notes-saved">' + (note ? 'Saved' : 'Auto-saves') + '</span>' +
-        '</div>' +
-        '<textarea id="dxNote" placeholder="Write what you tried, the prompt you used, and what worked...">' + esc(note) + '</textarea>' +
-        '<div style="font-size:12.5px;color:#6B6896;font-weight:600">Saved in your browser for this ' + wl + '. Worth ' + (i === n - 1 ? '100' : '20') + ' points when completed.</div>' +
+        '<p class="chr-pts">Worth ' + (i === n - 1 ? '100' : '20') + ' points when you mark it complete.</p>' +
       '</div>' +
     '</section>' +
 
@@ -586,14 +578,20 @@ function plannerHTML() {
     '#dx .pl-bad{color:#C93A52}',
     '#dx .pl-warn{background:#FFE4EC;color:#C93A52;border-radius:12px;padding:10px 14px;font-weight:700}',
     '#dx .pl-pr{width:100%;min-height:300px;border:1.5px solid #DDD8F5;border-radius:12px;padding:12px;background:#fff;font:600 12.5px/1.55 ui-monospace,Menlo,Consolas,monospace;color:#1B1740;resize:vertical}',
-    '#dx .chr{display:grid;gap:10px;margin-top:16px}',
+    '#dx .lgrid{grid-template-columns:minmax(0,1fr)}',
+    '#dx .chal{padding:28px 30px}',
+    '#dx .chal .cmsg{font-size:21px;line-height:1.45;max-width:820px;margin-top:16px}',
+    '#dx .ch3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}',
+    '#dx .ch3 div{align-items:flex-start}',
+    '#dx .chr-pts{margin:16px 0 0;font-size:13px;font-weight:700;color:#6B4A00}',
+    '#dx .chr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}',
     '#dx .chr div{background:#fff;border:1px solid #EFE0B4;border-radius:14px;padding:12px 14px}',
     '#dx .chr b{display:block;font:800 12.5px Manrope,sans-serif;color:#6B4A00;margin-bottom:3px}',
     '#dx .chr span{font-weight:700;font-size:14px;color:#1B1740;line-height:1.5}',
     '#dx .pl-build{margin-top:22px;border-top:1.5px solid #E4E1F7;padding-top:18px}',
     '#dx .pl-ul{margin:0 0 12px;padding-left:20px;font-size:13.5px;font-weight:600;color:#1B1740;line-height:1.6}',
     '#dx .pl-foot{margin:14px 0 0;font-size:12.5px;color:#6B6896;font-weight:600}',
-    '@media (max-width:900px){#dx .pl-grid{grid-template-columns:minmax(0,1fr)}}'
+    '@media (max-width:900px){#dx .pl-grid{grid-template-columns:minmax(0,1fr)}#dx .chr,#dx .ch3{grid-template-columns:minmax(0,1fr)}#dx .chal{padding:22px}#dx .chal .cmsg{font-size:18px}}'
   ].join("\n");
   document.head.appendChild(s);
 })();
