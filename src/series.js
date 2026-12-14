@@ -3,14 +3,14 @@ var SER = {
   scrum: {
     name: "Scrum Master Survival Series",
     shortName: "Scrum Master Survival",
-    word: "Lesson",
+    word: "Challenge",
     pop: true,
     cover: "#ECE8FF",
     icon: "chal",
     blurb: "Solve real Scrum challenges with AI, from sprint planning to stakeholder updates.",
     mins: "5\u20137 min each",
     lessons: [
-      ["Sprint Planning Optimizer", "Turn a messy backlog into a realistic sprint plan with AI.", "Paste your backlog and ask AI which items fit in one sprint.", 6],
+      ["Sprint Planning Optimizer", "When the Product Owner wants more than the team can deliver, use data to make the case.", "Your Product Owner wants the whole backlog in this sprint. Your team can honestly deliver about half of it. Make the case with data.", 6, { sit: "The backlog totals 34 points. Two people are on leave and one is on production support. Last sprint the team finished 26 of 38 points.", data: "Run the planner below with these numbers. It shows what fits, what is left out and why.", out: "A short message to your Product Owner: what you can commit to, what you cannot, and two options to close the gap." }],
       ["The Blocker Detective", "Spot the blockers hiding in stand-up updates before they slow the team down.", "Paste three days of stand-up notes and ask AI to list every blocker.", 5],
       ["Sprint Retrospective Analyzer", "Turn feedback into actionable improvements using AI.", "Analyse the feedback and suggest 3 key improvements.", 5],
       ["Silent Team Member Detector", "Notice who is not speaking up and find gentle ways to bring them in.", "Give AI a meeting summary and ask who was quiet and why it matters.", 6],
@@ -71,9 +71,9 @@ function anyComplete() {
 badgeList = function () {
   var t = totalDone();
   return [
-    ["First lesson", "#FFD84D", t >= 1, "Complete your first lesson"],
-    ["Halfway there", "#ECE8FF", t >= 4, "Complete 4 lessons across series"],
-    ["Series complete", "#D9F6EA", anyComplete(), "Finish all lessons in any series"],
+    ["First challenge", "#FFD84D", t >= 1, "Complete your first challenge"],
+    ["Halfway there", "#ECE8FF", t >= 4, "Complete 4 challenges across series"],
+    ["Series complete", "#D9F6EA", anyComplete(), "Finish all challenges in any series"],
     ["5 day streak", "#FFE4EC", false, "Practice 5 days in a row"]
   ];
 };
@@ -129,7 +129,7 @@ function dash() {
       '<span class="bd2">' +
         '<h4>' + esc(x.name) + '</h4>' +
         '<p class="bl">' + esc(x.blurb) + '</p>' +
-        '<div class="meta"><span>' + nn + (x.soon ? ' lessons planned' : ' practical lessons') + '</span>' +
+        '<div class="meta"><span>' + nn + (x.soon ? ' challenges planned' : ' practical ' + (x.word === "Case" ? "cases" : "challenges")) + '</span>' +
         '<span>' + (x.soon ? 'Planned' : dd + ' of ' + nn + ' done') + '</span></div>' +
         (x.soon ? '' : '<div class="bar"><i style="width:' + spct + '%"></i></div>') +
       '</span>' +
@@ -152,7 +152,7 @@ function dash() {
       '<div class="cp">' +
         '<span class="chip">' + ic("spark", 14, 2.2) + 'Flagship series \u00B7 Popular</span>' +
         '<h1>Scrum Master <em>Survival</em></h1>' +
-        '<p>Real problems a Scrum Master faces, solved with AI. Seven short lessons, each with a challenge you try on your own work.</p>' +
+        '<p>Real problems a Scrum Master faces, solved with AI. Seven short challenges, each a real situation you work through with AI.</p>' +
         '<div class="sticky-row">' +
           '<span class="stnote">Spot the Problem</span>' +
           '<span class="stnote">Explore AI</span>' +
@@ -175,18 +175,18 @@ function dash() {
       '<div class="ym">' +
         '<div class="ym-top">' +
           '<span class="ym-tab">' + ic("chal", 16, 2.2) + 'Your mission</span>' +
-          '<div class="ym-steps"><div class="bar v"><i style="width:' + pct + '%"></i></div><span>' + d.length + ' / ' + n + ' lessons</span></div>' +
+          '<div class="ym-steps"><div class="bar v"><i style="width:' + pct + '%"></i></div><span>' + d.length + ' / ' + n + ' challenges</span></div>' +
         '</div>' +
         '<div class="ym-body">' +
           '<div class="ym-emblem"><img src="' + (cur ? 'assets/thumb_scrum_master.jpg' : 'assets/thumb_ai_detective.jpg') + '" alt=""></div>' +
           '<div class="ym-copy">' +
             (cur
-              ? '<div class="ym-meta"><span class="mpill">Lesson ' + (nx + 1) + ' of ' + n + '</span><span>' + ic("clock", 14, 2.2) + ' ' + cur[3] + ' min</span><span>Scrum Master Survival</span></div>' +
+              ? '<div class="ym-meta"><span class="mpill">Challenge ' + (nx + 1) + ' of ' + n + '</span><span>' + ic("clock", 14, 2.2) + ' ' + cur[3] + ' min</span><span>Scrum Master Survival</span></div>' +
                 '<h2>' + esc(cur[0]) + '</h2>' +
                 '<p>' + esc(cur[1]) + '</p>' +
-                '<button type="button" class="cta v" data-a="case" data-i="' + nx + '" data-s="scrum" style="margin-top:6px">Start lesson' + ic("arrow", 17, 2.5) + '</button>'
+                '<button type="button" class="cta v" data-a="case" data-i="' + nx + '" data-s="scrum" style="margin-top:6px">Start challenge' + ic("arrow", 17, 2.5) + '</button>'
               : '<div class="ym-meta"><span class="mpill">Series complete</span></div>' +
-                '<h2>All 7 lessons done!</h2>' +
+                '<h2>All 7 challenges done!</h2>' +
                 '<p>You finished Scrum Master Survival Series. Explore AI Detective Series next or review your achievements.</p>' +
                 '<button type="button" class="cta v" data-a="mission" data-s="detective" style="margin-top:6px">Try AI Detective Series' + ic("arrow", 17, 2.5) + '</button>') +
           '</div>' +
@@ -202,12 +202,12 @@ function dash() {
             '<text x="54" y="60" text-anchor="middle" font-family="Bricolage Grotesque,sans-serif" font-size="22" font-weight="800" fill="#1B1740">' + pct + '%</text>' +
           '</svg>' +
           '<div class="rl">' +
-            '<div><span>Lessons completed</span><b>' + t + ' / ' + totalAll + '</b></div>' +
+            '<div><span>Challenges completed</span><b>' + t + ' / ' + totalAll + '</b></div>' +
             '<div><span>Badges earned</span><b>' + earnedBadges + ' / 4</b></div>' +
             '<div><span>Points</span><b>' + ST.points + '</b></div>' +
           '</div>' +
         '</div>' +
-        '<div class="yp-note"><span class="ic">' + ic("bulb", 18, 2.2) + '</span><span>' + (t ? "Great momentum \u2014 keep trying AI on real work." : "Complete your first lesson to earn 20 points and your first badge.") + '</span></div>' +
+        '<div class="yp-note"><span class="ic">' + ic("bulb", 18, 2.2) + '</span><span>' + (t ? "Great momentum \u2014 keep trying AI on real work." : "Complete your first challenge to earn 20 points and your first badge.") + '</span></div>' +
       '</div>' +
     '</section>' +
 
@@ -218,8 +218,8 @@ function dash() {
     '</section>' +
 
     /* How It Works (Connected 4-Step Flow from tryalong_redesign_preview.html) */
-    '<section aria-label="How every lesson works">' +
-      '<div class="sec-h"><div><h3>How every lesson works</h3></div></div>' +
+    '<section aria-label="How every challenge works">' +
+      '<div class="sec-h"><div><h3>How every challenge works</h3></div></div>' +
       '<div class="how-card">' +
         steps.map(function (s, idx) {
           return '<div class="how-step"><span class="how-circle" style="background:' + s[3] + ';color:' + s[4] + '">' + ic(s[5], 24, 2.2) + '</span><b>' + (idx + 1) + '. ' + s[1] + '</b><p>' + s[2] + '</p></div>' +
@@ -231,7 +231,7 @@ function dash() {
 
 /* ---------- Screen 2: Series Detail ---------- */
 function mission() {
-  var s = sid(), x = SER[s], L = x.lessons, d = doneOf(s), nx = nextIn(s), n = L.length;
+  var s = sid(), x = SER[s], L = x.lessons, d = doneOf(s), nx = nextIn(s), n = L.length, wl = x.word.toLowerCase();
   var pct = Math.round(d.length / n * 100);
 
   var rows = L.map(function (c, i) {
@@ -258,28 +258,28 @@ function mission() {
         '<span class="chip">' + (x.pop ? "Popular \u00B7 " : "") + 'Try Along series</span>' +
         '<h1>' + esc(x.name) + '</h1>' +
         '<p>' + esc(x.blurb) + '</p>' +
-        '<div style="font-size:13.5px;color:#6B6896;font-weight:700;margin-bottom:10px">' + n + ' practical lessons \u00B7 ' + esc(x.mins) + '</div>' +
+        '<div style="font-size:13.5px;color:#6B6896;font-weight:700;margin-bottom:10px">' + n + ' practical ' + wl + 's \u00B7 ' + esc(x.mins) + '</div>' +
         '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
         '<div class="pmeta"><span>' + d.length + ' of ' + n + ' completed</span><span>' + pct + '%</span></div>' +
       '</div>' +
       artBox +
     '</section>' +
-    '<section aria-label="Lessons in this series">' +
-      '<div class="sec-h"><div><h3>Your lessons</h3><p>Pick any lesson or continue with the one marked Next.</p></div></div>' +
+    '<section aria-label="In this series">' +
+      '<div class="sec-h"><div><h3>Your ' + wl + 's</h3><p>Pick any ' + wl + ' or continue with the one marked Next.</p></div></div>' +
       '<div class="cs">' + rows + '</div>' +
     '</section>' +
     '<div class="ft">' +
       '<button type="button" class="btn3" data-a="dash">' + ic("back", 16, 2.3) + 'All series</button>' +
       '<span class="r"></span>' +
       (nx >= 0
-        ? '<button type="button" class="btn2" data-a="case" data-i="' + nx + '" data-s="' + s + '">Explore a lesson' + ic("arrow", 16, 2.4) + '</button>'
+        ? '<button type="button" class="btn2" data-a="case" data-i="' + nx + '" data-s="' + s + '">Explore a ' + wl + ic("arrow", 16, 2.4) + '</button>'
         : '<button type="button" class="btn2" data-a="prog">View My Learning' + ic("arrow", 16, 2.4) + '</button>') +
     '</div>';
 }
 
 /* ---------- Screen 3: Lesson ---------- */
 function kase(i) {
-  var s = sid(), x = SER[s], c = x.lessons[i], n = x.lessons.length;
+  var s = sid(), x = SER[s], c = x.lessons[i], n = x.lessons.length, wl = x.word.toLowerCase();
   var dn = doneOf(s).indexOf(i) >= 0;
   var note = ST.notes[s + i] || "";
 
@@ -300,7 +300,7 @@ function kase(i) {
     '</header>' +
 
     /* Video area placeholder with real workplace scene backdrop */
-    '<section class="vid" aria-label="Lesson video">' +
+    '<section class="vid" aria-label="Video">' +
       '<img class="vbg" src="' + (s === "detective" ? 'assets/thumb_ai_detective.jpg' : 'assets/lesson_retro.jpg') + '" alt="" aria-hidden="true">' +
       '<div class="vscrim" aria-hidden="true"></div>' +
       '<div class="pb">' +
@@ -315,11 +315,11 @@ function kase(i) {
       '<div class="chal">' +
         '<span class="chip">' + ic("chal", 14, 2.2) + 'Your challenge</span>' +
         '<p class="cmsg">' + esc(c[2]) + '</p>' +
-        '<div class="ch3">' +
+        (c[4] ? chReal(c[4]) : ('<div class="ch3">' +
           '<div><b>1</b><span>Understand the problem</span></div>' +
           '<div><b>2</b><span>Follow the AI solution</span></div>' +
           '<div><b>3</b><span>Try it yourself</span></div>' +
-        '</div>' +
+        '</div>')) +
       '</div>' +
 
       '<div class="card notes-card">' +
@@ -328,7 +328,7 @@ function kase(i) {
           '<span id="dxSaved" class="notes-saved">' + (note ? 'Saved' : 'Auto-saves') + '</span>' +
         '</div>' +
         '<textarea id="dxNote" placeholder="Write what you tried, the prompt you used, and what worked...">' + esc(note) + '</textarea>' +
-        '<div style="font-size:12.5px;color:#6B6896;font-weight:600">Saved in your browser for this lesson. Worth ' + (i === n - 1 ? '100' : '20') + ' points when completed.</div>' +
+        '<div style="font-size:12.5px;color:#6B6896;font-weight:600">Saved in your browser for this ' + wl + '. Worth ' + (i === n - 1 ? '100' : '20') + ' points when completed.</div>' +
       '</div>' +
     '</section>' +
 
@@ -383,11 +383,11 @@ function prog() {
         '<span class="rtro">' + ic("ach", 32, 2.1) + '</span>' +
         '<div>' +
           '<h2>You\u2019re on a roll!</h2>' +
-          '<small>' + t + ' ' + (t === 1 ? 'lesson' : 'lessons') + ' completed \u00B7 ' + ST.points + ' points earned</small>' +
+          '<small>' + t + ' ' + (t === 1 ? 'challenge' : 'challenges') + ' completed \u00B7 ' + ST.points + ' points earned</small>' +
         '</div>' +
       '</div>' +
       '<button type="button" class="cta" ' + (scNext >= 0 ? 'data-a="case" data-i="' + scNext + '" data-s="scrum"' : 'data-a="dash"') + '>' +
-        (scNext >= 0 ? 'Continue next lesson' : 'Browse series') + ic("arrow", 17, 2.5) +
+        (scNext >= 0 ? 'Continue next challenge' : 'Browse series') + ic("arrow", 17, 2.5) +
       '</button>' +
     '</section>' +
 
@@ -397,7 +397,7 @@ function prog() {
     '</section>' +
 
     '<section aria-label="Achievements">' +
-      '<div class="sec-h"><div><h3>Achievements</h3><p>Unlock badges as you complete practical lessons and finish series.</p></div></div>' +
+      '<div class="sec-h"><div><h3>Achievements</h3><p>Unlock badges as you complete practical challenges and finish series.</p></div></div>' +
       '<div class="g4">' + bl + '</div>' +
     '</section>';
 }
@@ -412,7 +412,7 @@ function banner() {
   var b = document.createElement("button");
   b.id = "dxBanner";
   b.type = "button";
-  b.innerHTML = '<div class="t"><span class="chip">Practical series \u00B7 Popular</span><b>Scrum Master Survival Series</b><span class="s">Real problems. Real AI. Try along. Seven short lessons with a hands-on challenge in each.</span></div><span class="go">Explore series' + ic("arrow", 16, 2.5) + '</span>';
+  b.innerHTML = '<div class="t"><span class="chip">Practical series \u00B7 Popular</span><b>Scrum Master Survival Series</b><span class="s">Real problems. Real AI. Try along. Seven short challenges, each a real situation to work through.</span></div><span class="go">Explore series' + ic("arrow", 16, 2.5) + '</span>';
   b.onclick = function () { open("dash"); };
   host.parentNode.insertBefore(b, host.nextSibling);
 }
@@ -506,6 +506,14 @@ function plBuildHTML() {
   '</div>';
 }
 
+function chReal(o) {
+  return '<div class="chr">' +
+    '<div><b>The situation</b><span>' + esc(o.sit) + '</span></div>' +
+    '<div><b>Your data</b><span>' + esc(o.data) + '</span></div>' +
+    '<div><b>What to deliver</b><span>' + esc(o.out) + '</span></div>' +
+  '</div>';
+}
+
 function plannerHTML() {
   var P = plState();
   var f = function (id, label, k, hint) { return '<div class="pl-fld"><label for="dxPl_' + k + '">' + label + '</label><input id="dxPl_' + k + '" type="number" min="0" data-pl="f" data-k="' + k + '" value="' + esc(P[k]) + '">' + (hint ? '<div class="pl-hint">' + hint + '</div>' : '') + '</div>'; };
@@ -578,6 +586,10 @@ function plannerHTML() {
     '#dx .pl-bad{color:#C93A52}',
     '#dx .pl-warn{background:#FFE4EC;color:#C93A52;border-radius:12px;padding:10px 14px;font-weight:700}',
     '#dx .pl-pr{width:100%;min-height:300px;border:1.5px solid #DDD8F5;border-radius:12px;padding:12px;background:#fff;font:600 12.5px/1.55 ui-monospace,Menlo,Consolas,monospace;color:#1B1740;resize:vertical}',
+    '#dx .chr{display:grid;gap:10px;margin-top:16px}',
+    '#dx .chr div{background:#fff;border:1px solid #EFE0B4;border-radius:14px;padding:12px 14px}',
+    '#dx .chr b{display:block;font:800 12.5px Manrope,sans-serif;color:#6B4A00;margin-bottom:3px}',
+    '#dx .chr span{font-weight:700;font-size:14px;color:#1B1740;line-height:1.5}',
     '#dx .pl-build{margin-top:22px;border-top:1.5px solid #E4E1F7;padding-top:18px}',
     '#dx .pl-ul{margin:0 0 12px;padding-left:20px;font-size:13.5px;font-weight:600;color:#1B1740;line-height:1.6}',
     '#dx .pl-foot{margin:14px 0 0;font-size:12.5px;color:#6B6896;font-weight:600}',
