@@ -305,8 +305,8 @@ function kase(i) {
       '<div class="vscrim" aria-hidden="true"></div>' +
       '<div class="pb">' +
         '<i>' + ic("play", 32) + '</i>' +
-        '<b>Video coming soon</b>' +
-        '<span>Follow the challenge below and try it directly on your own work.</span>' +
+        '<div><b>Video coming soon</b>' +
+        '<span>Follow the challenge below and try it directly on your own work.</span></div>' +
       '</div>' +
     '</section>' +
 
@@ -486,15 +486,18 @@ var PL_BUILD_PROMPT = "Build a single-page sprint planning tool as one HTML file
 function plBuildHTML() {
   return '<div class="pl-build">' +
     '<h3 class="pl-h">How this planner was made, and how you can make your own</h3>' +
+    '<div class="pl-bgrid"><div>' +
     '<p class="pl-sub">This tool was built by describing it to an AI assistant, not by writing code. You can do the same for your own team’s problem. Any capable assistant can do it, such as Claude, ChatGPT, Gemini or Copilot, so use whichever your company approves.</p>' +
     '<ul class="pl-ul">' +
       '<li><b>Claude:</b> paste the prompt and ask for an artifact. The tool appears next to the chat and you can click it straight away.</li>' +
       '<li><b>ChatGPT:</b> paste the prompt and ask it to use canvas, or to show the page as a preview.</li>' +
       '<li><b>Any other chat:</b> you will get code. Save it as a file ending in .html and open it in your browser.</li>' +
     '</ul>' +
-    '<textarea class="pl-pr" id="dxPlBuild" readonly style="min-height:260px">' + esc(PL_BUILD_PROMPT) + '</textarea>' +
     '<div class="pl-row"><button type="button" class="pl-btn" data-pla="copybuild">Copy build prompt</button><span id="dxPlBuildCopied" class="pl-ok"></span></div>' +
     '<p class="pl-sub" style="margin-top:10px">Check what it builds with your own numbers before you rely on it, and never paste confidential company data into a public AI tool.</p>' +
+    '</div>' +
+    '<textarea class="pl-pr" id="dxPlBuild" readonly aria-label="Build prompt" style="min-height:280px">' + esc(PL_BUILD_PROMPT) + '</textarea>' +
+    '</div>' +
   '</div>';
 }
 
@@ -533,7 +536,7 @@ function plannerHTML() {
     '#dx .pl h2{font:800 24px/1.2 "Bricolage Grotesque",Manrope,sans-serif;margin:10px 0 4px;color:#1B1740}',
     '#dx .pl-h{font:800 17px/1.3 "Bricolage Grotesque",Manrope,sans-serif;margin:0 0 6px;color:#1B1740}',
     '#dx .pl-sub{color:#6B6896;font-size:13.5px;font-weight:600;margin:0 0 12px}',
-    '#dx .pl-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:22px;align-items:start;margin-top:10px}',
+    '#dx .pl-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start;margin-top:10px}',
     '#dx .pl-f{display:grid;grid-template-columns:1fr 1fr;gap:12px}',
     '#dx .pl-fld label{display:block;font-size:12.5px;font-weight:800;color:#6B6896;margin-bottom:4px}',
     '#dx .pl input,#dx .pl select{width:100%;border:1.5px solid #DDD8F5;border-radius:10px;padding:9px 10px;background:#fff;font:600 14px Manrope,sans-serif;color:#1B1740}',
@@ -579,8 +582,16 @@ function plannerHTML() {
     '#dx .pl-warn{background:#FFE4EC;color:#C93A52;border-radius:12px;padding:10px 14px;font-weight:700}',
     '#dx .pl-pr{width:100%;min-height:300px;border:1.5px solid #DDD8F5;border-radius:12px;padding:12px;background:#fff;font:600 12.5px/1.55 ui-monospace,Menlo,Consolas,monospace;color:#1B1740;resize:vertical}',
     '#dx .lgrid{grid-template-columns:minmax(0,1fr)}',
+    '#dx .in:has(> .lhead){max-width:1560px}',
+    '#dx .in:has(> .lhead) .lhead p{max-width:none}',
+    '#dx .in:has(> .lhead) .vid{aspect-ratio:auto;height:220px;max-height:none;border-radius:20px}',
+    '#dx .in:has(> .lhead) .vid .pb{flex-direction:row;gap:16px;text-align:left}',
+    '#dx .in:has(> .lhead) .vid .pb i{width:56px;height:56px}',
+    '#dx .in:has(> .lhead) .vid .pb div{display:flex;flex-direction:column;gap:2px}',
+    '#dx .pl-bgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}',
+    '#dx .pl-bgrid .pl-pr{min-height:0;height:100%}',
     '#dx .chal{padding:28px 30px}',
-    '#dx .chal .cmsg{font-size:21px;line-height:1.45;max-width:820px;margin-top:16px}',
+    '#dx .chal .cmsg{font-size:21px;line-height:1.45;max-width:none;margin-top:16px}',
     '#dx .ch3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}',
     '#dx .ch3 div{align-items:flex-start}',
     '#dx .chr-pts{margin:16px 0 0;font-size:13px;font-weight:700;color:#6B4A00}',
@@ -591,7 +602,7 @@ function plannerHTML() {
     '#dx .pl-build{margin-top:22px;border-top:1.5px solid #E4E1F7;padding-top:18px}',
     '#dx .pl-ul{margin:0 0 12px;padding-left:20px;font-size:13.5px;font-weight:600;color:#1B1740;line-height:1.6}',
     '#dx .pl-foot{margin:14px 0 0;font-size:12.5px;color:#6B6896;font-weight:600}',
-    '@media (max-width:900px){#dx .pl-grid{grid-template-columns:minmax(0,1fr)}#dx .chr,#dx .ch3{grid-template-columns:minmax(0,1fr)}#dx .chal{padding:22px}#dx .chal .cmsg{font-size:18px}}'
+    '@media (max-width:900px){#dx .pl-grid,#dx .pl-bgrid{grid-template-columns:minmax(0,1fr)}#dx .in:has(> .lhead) .vid .pb{flex-direction:column;text-align:center}#dx .chr,#dx .ch3{grid-template-columns:minmax(0,1fr)}#dx .chal{padding:22px}#dx .chal .cmsg{font-size:18px}}'
   ].join("\n");
   document.head.appendChild(s);
 })();
