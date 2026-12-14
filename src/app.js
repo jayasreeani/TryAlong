@@ -21,7 +21,7 @@ var TA_PATCH = {
     ['ai: "From AI basics to agentic AI and Claude"', 'ai: "From the fundamentals of artificial intelligence to applying Claude in your everyday work"'],
     ['esc(next.id + " " + next.t)', 'esc(next.t)'],
     ['main.querySelectorAll(".tcard").forEach(b => b.onclick = () => { const p =', 'main.querySelectorAll(".tcard").forEach(b => b.onclick = () => { if (b.dataset.course === cur) return taModules(cur); window.__TA_SHOW = b.dataset.course; const p ='],
-    [/  function build\(cur, T\) \{\n/, "__FLOW__\n  function build(cur, T) {\n    if (window.__TA_SHOW === cur) { window.__TA_SHOW = null; return taModules(cur); }\n"]
+    [/  function build\(cur, T\) \{\n/, "__FLOW__\n  function build(cur, T) {\n    if (window.__TA_SHOW === cur) { window.__TA_SHOW = null; return taModules(cur); }\n    return taHome(cur, T);\n"]
   ]
 };
 (async function () {
