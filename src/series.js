@@ -286,11 +286,12 @@ function kase(i) {
   var hasRetro = s === "scrum" && i === 2;
   var hasTool = hasPlanner || hasRetro;
 
-  var vidSrc = (s === "scrum" && i === 0) ? "assets/videos/challenge1.mp4" : "";
+  var vidSrc = s === "scrum" && i === 0 ? "assets/videos/challenge1.mp4" : s === "scrum" && i === 2 ? "assets/videos/challenge3.mp4" : "";
+  var vidLen = i === 2 ? "1:28" : "1:33";
   var videoSection = vidSrc
     ? '<section class="vid-real" aria-label="Video walkthrough">' +
         '<video controls preload="metadata" playsinline poster="' + vidSrc.replace(".mp4", "_poster.jpg") + '"><source src="' + vidSrc + '" type="video/mp4">Your browser cannot play this video.</video>' +
-        '<p class="vr-cap">' + ic("play", 14) + 'Watch first: the real situation, how AI helped, and how to keep it safe (1:33).</p>' +
+        '<p class="vr-cap">' + ic("play", 14) + 'Watch first: the real situation, how AI helped, and how to keep it safe (' + vidLen + ').</p>' +
       '</section>'
     : hasTool
     ? '<section class="vid-slim" aria-label="Video walkthrough">' +
