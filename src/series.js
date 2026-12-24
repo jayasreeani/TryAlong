@@ -12,7 +12,7 @@ var SER = {
     lessons: [
       ["Sprint Planning Optimizer", "When the Product Owner wants more than the team can deliver, use data to make the case.", "Your Product Owner wants the whole backlog in this sprint. Your team can honestly deliver about half of it. Make the case with data.", 6, { sit: "The backlog totals 34 points. Two people are on leave and one is on production support. Last sprint the team finished 26 of 38 points (3-sprint average: 27 pts).", data: "Run the planner below with these numbers. It shows what fits, what is left out and why.", out: "A short message to your Product Owner: what you can commit to, what you cannot, and two options to close the gap." }],
       ["The Blocker Detective", "Spot the blockers hiding in stand-up updates before they slow the team down.", "Paste three days of stand-up notes and ask AI to list every blocker.", 5],
-      ["Sprint Retrospective Analyzer", "Turn feedback into actionable improvements using AI.", "Analyse the feedback and suggest 3 key improvements.", 5],
+      ["Sprint Retrospective Analyzer", "When the same problems come up in every retro, use the pattern to make one change that sticks.", "Your retros keep raising the same problems and nothing changes. Find what keeps coming back, and which actions are stuck.", 6, { sit: "Over 12 sprints the team keeps saying \u201Ctesting started late\u201D and \u201Crequirements were vague\u201D. Action items get written, then forgotten. Your manager asks why the retros are not working.", data: "Browse the retro board below, then open Review across sprints. It shows which problems keep coming back and how long each action has been open.", out: "A short message for the next retro: the two problems that keep coming back, the oldest open action, and one change for next sprint with an owner." }],
       ["Silent Team Member Detector", "Notice who is not speaking up and find gentle ways to bring them in.", "Give AI a meeting summary and ask who was quiet and why it matters.", 6],
       ["Scope Creep Detector", "Compare the original scope with new requests and flag the drift.", "List the original scope and the new requests, then ask AI what has crept in.", 6],
       ["Delivery Health Checker", "Read the signs of a healthy or struggling delivery from simple team data.", "Give AI your sprint numbers and ask for a one-paragraph health check.", 7],
@@ -283,11 +283,15 @@ function kase(i) {
   var dn = doneOf(s).indexOf(i) >= 0;
   var note = ST.notes[s + i] || "";
   var hasPlanner = s === "scrum" && i === 0;
+  var hasRetro = s === "scrum" && i === 2;
+  var hasTool = hasPlanner || hasRetro;
 
-  var videoSection = hasPlanner
+  var videoSection = hasTool
     ? '<section class="vid-slim" aria-label="Video walkthrough">' +
         '<div class="vs-thumb"><img src="assets/lesson_retro.jpg" alt="" aria-hidden="true"><span class="vs-play">' + ic("play", 18) + '</span></div>' +
-        '<div class="vs-copy"><span class="vs-tag">Video walkthrough coming soon</span><b>Jump straight into the real scenario and interactive planner below</b><span>Work through the numbers, check the math, then draft your Product Owner message.</span></div>' +
+        (hasRetro
+          ? '<div class="vs-copy"><span class="vs-tag">Video walkthrough coming soon</span><b>Jump straight into the real scenario and retro board below</b><span>Find what keeps coming back, check the counts, then draft your message for the next retro.</span></div>'
+          : '<div class="vs-copy"><span class="vs-tag">Video walkthrough coming soon</span><b>Jump straight into the real scenario and interactive planner below</b><span>Work through the numbers, check the math, then draft your Product Owner message.</span></div>') +
       '</section>'
     : '<section class="vid" aria-label="Video">' +
         '<img class="vbg" src="' + (s === "detective" ? 'assets/thumb_ai_detective.jpg' : 'assets/lesson_retro.jpg') + '" alt="" aria-hidden="true">' +
@@ -299,22 +303,22 @@ function kase(i) {
         '</div>' +
       '</section>';
 
-  var notesCard = '<div class="card notes-card' + (hasPlanner ? ' notes-wide' : '') + '">' +
+  var notesCard = '<div class="card notes-card' + (hasTool ? ' notes-wide' : '') + '">' +
       '<div class="notes-head">' +
-        '<label for="dxNote">' + (hasPlanner ? 'Your deliverable \u2014 message to the Product Owner' : 'Your notes and result') + '</label>' +
+        '<label for="dxNote">' + (hasPlanner ? 'Your deliverable \u2014 message to the Product Owner' : hasRetro ? 'Your deliverable \u2014 message for the next retro' : 'Your notes and result') + '</label>' +
         '<span id="dxSaved" class="notes-saved">' + (note ? 'Saved' : 'Auto-saves') + '</span>' +
       '</div>' +
-      (hasPlanner ? '<p class="notes-lead">Use the numbers from your sprint plan above to write what your team can commit to, what stays out and why, and two options to close the gap.</p>' : '') +
-      '<textarea id="dxNote" placeholder="' + (hasPlanner ? 'Hi [PO], based on our 39 available person-days and 18-point limit this sprint, we can commit to PAY-1, PAY-2, and PAY-4 (18 pts)...' : 'Write what you tried, the prompt you used, and what worked...') + '">' + esc(note) + '</textarea>' +
+      (hasPlanner ? '<p class="notes-lead">Use the numbers from your sprint plan above to write what your team can commit to, what stays out and why, and two options to close the gap.</p>' : hasRetro ? '<p class="notes-lead">Use the review above to name the two problems that keep coming back, the action item that has waited longest, and one change for next sprint with an owner.</p>' : '') +
+      '<textarea id="dxNote" placeholder="' + (hasPlanner ? 'Hi [PO], based on our 39 available person-days and 18-point limit this sprint, we can commit to PAY-1, PAY-2, and PAY-4 (18 pts)...' : hasRetro ? 'Team, over the last 6 sprints late testing came up in all 6 and vague requirements in 3. The test handover action has been open since sprint 5...' : 'Write what you tried, the prompt you used, and what worked...') + '">' + esc(note) + '</textarea>' +
       '<div style="font-size:12.5px;color:#6B6896;font-weight:600">Saved in your browser for this ' + wl + '. Worth ' + (i === n - 1 ? '100' : '20') + ' points when completed.</div>' +
     '</div>';
 
-  var challengeSection = hasPlanner
+  var challengeSection = hasTool
     ? '<section class="chal chal-wide" aria-label="Your challenge">' +
         '<div class="chal-head"><span class="chip">' + ic("chal", 14, 2.2) + 'Your challenge</span><p class="cmsg">' + esc(c[2]) + '</p></div>' +
         chReal(c[4]) +
       '</section>' +
-      plannerHTML() +
+      (hasRetro ? retroHTML() : plannerHTML()) +
       notesCard
     : '<section class="lgrid">' +
         '<div class="chal">' +
@@ -793,6 +797,263 @@ function plannerHTML() {
       var done = function (m) { if (c) c.textContent = m; };
       try { navigator.clipboard.writeText(ta.value).then(function () { done("Copied"); }, function () { done("Select the text and copy it"); }); } catch (err) { done("Select the text and copy it"); }
     }
+  });
+})();
+
+/* ---------- Challenge 3 retro board (Scrum Master Survival, challenge 3) ---------- */
+var RT_THEMES = ["Unclear requirements", "Late testing", "Deploy delays", "Too many meetings", "Teamwork", "Other"];
+var RT_TCOL = { "Unclear requirements": "#7B5CFF", "Late testing": "#E5546D", "Deploy delays": "#F2A100", "Too many meetings": "#2A9DF4" };
+var RT_COLS = [
+  { k: "well", t: "Went well", d: "What should we keep doing?", c: "#19B38A", cb: "#D9F6EA", ct: "#0B6B51" },
+  { k: "wrong", t: "Went wrong", d: "What got in our way?", c: "#E5546D", cb: "#FFE4EC", ct: "#C93A52" },
+  { k: "imp", t: "To improve", d: "What could we do better?", c: "#F2B705", cb: "#FFF8E6", ct: "#6B4A00" },
+  { k: "act", t: "Action items", d: "Who does what, and is it done?", c: "#5B3DF5", cb: "#ECE8FF", ct: "#5B3DF5" }
+];
+
+function rtSample() {
+  var U = "Unclear requirements", L = "Late testing", D = "Deploy delays", M = "Too many meetings", T = "Teamwork", O = "Other";
+  return {
+    1: { well: [["Kick-off went smoothly", T]], wrong: [["Scope of the first stories was unclear", U], ["Daily syncs ran long", M]], imp: [["Keep stand-ups to 15 minutes", M]], act: [["Timebox stand-ups to 15 minutes", "Dev", 1, M]] },
+    2: { well: [["Good hand-offs between dev and QA", T]], wrong: [["One story had two meanings", U], ["Test environment was down for a day", D]], imp: [["Fix the test environment", D]], act: [["Fix the flaky test environment", "Ravi", 1, D]] },
+    3: { well: [["Client demo went well", O]], wrong: [["Testing started on day 8", L]], imp: [["Test earlier", L]], act: [] },
+    4: { well: [["Pairing cut review time", T]], wrong: [["Stories lacked acceptance criteria", U], ["QA waited for builds", L]], imp: [["Clarify requirements at planning", U]], act: [] },
+    5: { well: [["Pairing on the payment bug sped things up", T]], wrong: [["Stories changed after planning", U], ["QA got the build on the last day", L]], imp: [["Write acceptance criteria before planning", U]], act: [["Add acceptance criteria to every story", "Priya", 1, U], ["Agree a test handover by day 7", "Sam", 0, L]] },
+    6: { well: [["Daily stand-ups stayed short", T]], wrong: [["Two stories had no acceptance criteria", U], ["Testing started on day 9", L], ["Release waited for a manual approval", D]], imp: [["Start testing as soon as a story is done", L]], act: [["Add a pull request checklist", "Dev", 1, O]] },
+    7: { well: [["Bug count dropped", O]], wrong: [["Requirements still vague on three stories", U], ["Testing squeezed into the last two days", L], ["Three planning meetings in one week", M]], imp: [["Refine the backlog before planning day", U]], act: [["Product Owner refines backlog two days before planning", "Maya", 0, U]] },
+    8: { well: [["Team swapped tasks to cover leave", T]], wrong: [["Testing started too late again", L], ["Release waited two days for approval", D]], imp: [["Automate the approval step", D]], act: [] },
+    9: { well: [["Demo prep was calm", O]], wrong: [["Testing waited for the last two days", L], ["Release approval slowed us again", D]], imp: [["Automate release approval", D]], act: [["Automate the release approval step", "Ravi", 0, D]] },
+    10: { well: [["Cross-team help on the report bug", T]], wrong: [["New stories arrived without criteria", U], ["Late handover to QA", L]], imp: [["Test handover by day 7", L]], act: [] },
+    11: { well: [["Short planning for the first time", O]], wrong: [["Testing late again", L], ["Planning ran three hours", M]], imp: [["Shorten planning", M]], act: [["Cap planning at 90 minutes", "Maya", 0, M]] },
+    12: { well: [["Team covered two sick days", T]], wrong: [["Test handover happened on day 9", L], ["Two stories still vague", U]], imp: [["Make the test handover a hard rule", L]], act: [] }
+  };
+}
+
+function rtState() {
+  if (!ST.rt || !ST.rt.sprints) ST.rt = { sprints: rtSample(), cur: 12, tab: "board", rng: "6" };
+  return ST.rt;
+}
+function rtIds() { return Object.keys(rtState().sprints).map(Number).sort(function (a, b) { return a - b; }); }
+function rtSp(n) { var s = rtState().sprints[n]; ["well", "wrong", "imp", "act"].forEach(function (k) { s[k] = s[k] || []; }); return s; }
+function rtOpts(sel) { return RT_THEMES.map(function (t) { return '<option' + (t === sel ? ' selected' : '') + '>' + t + '</option>'; }).join(""); }
+
+function rtBoardHTML() {
+  var R = rtState(), I = rtIds(), last = I[I.length - 1];
+  if (I.indexOf(R.cur) < 0) R.cur = last;
+  var s = rtSp(R.cur);
+  var sel = I.slice().reverse().map(function (n) {
+    var x = rtSp(n), c = x.well.length + x.wrong.length + x.imp.length + x.act.length;
+    return '<option value="' + n + '"' + (n === R.cur ? " selected" : "") + '>Sprint ' + n + (n === last ? " (latest)" : "") + ' \u00B7 ' + c + ' points</option>';
+  }).join("");
+  var cols = RT_COLS.map(function (c) {
+    var items = s[c.k];
+    var list = items.length ? items.map(function (it, i) {
+      var del = '<button type="button" class="rt-x" data-rta="del" data-k="' + c.k + '" data-r="' + i + '" aria-label="Remove">\u00D7</button>';
+      if (c.k === "act") return '<div class="rt-card"><p>' + esc(it[0]) + '</p><div class="rt-tags"><span class="rt-th">' + esc(it[1] || "No owner") + '</span><span class="rt-th">' + esc(it[3] || "Other") + '</span><button type="button" class="rt-stat ' + (it[2] ? "done" : "open") + '" data-rta="tog" data-r="' + i + '" aria-label="Mark done or open">' + (it[2] ? "Done" : "Open") + '</button></div>' + del + '</div>';
+      return '<div class="rt-card"><p>' + esc(it[0]) + '</p><div class="rt-tags"><span class="rt-th">' + esc(it[1]) + '</span></div>' + del + '</div>';
+    }).join("") : '<div class="rt-empty">Nothing yet.</div>';
+    var form = c.k === "act"
+      ? '<div class="rt-add" data-col="act"><input data-rtin placeholder="New action item" aria-label="New action item"><input data-rtown placeholder="Owner" aria-label="Owner"><select data-rtth aria-label="Problem it fixes">' + rtOpts("Other") + '</select><button type="button" class="pl-btn" data-rta="add" data-k="act">Add</button></div>'
+      : '<div class="rt-add" data-col="' + c.k + '"><input data-rtin placeholder="Add a point" aria-label="Add a point to ' + c.t + '"><select data-rtth aria-label="Theme">' + rtOpts("Unclear requirements") + '</select><button type="button" class="pl-btn" data-rta="add" data-k="' + c.k + '">Add</button></div>';
+    return '<div class="rt-col" style="--c:' + c.c + ';--cb:' + c.cb + ';--ct:' + c.ct + '"><h3>' + c.t + '<span>' + items.length + '</span></h3><p>' + c.d + '</p>' + list + form + '</div>';
+  }).join("");
+  return '<div class="rt-bar">' +
+      '<label for="dxRtSel">Sprint</label>' +
+      '<button type="button" class="rt-nav" data-rta="prev" aria-label="Older sprint"' + (R.cur <= I[0] ? ' disabled' : '') + '>\u2039</button>' +
+      '<select class="rt-sel" id="dxRtSel" data-rtsel="sp" aria-label="Choose a sprint">' + sel + '</select>' +
+      '<button type="button" class="rt-nav" data-rta="next" aria-label="Newer sprint"' + (R.cur >= last ? ' disabled' : '') + '>\u203A</button>' +
+      '<span class="rt-cnt">' + I.length + ' sprints saved</span>' +
+      '<span class="rt-r"><button type="button" class="pl-btn ghost" data-rta="new">+ New sprint</button><button type="button" class="pl-btn ghost" data-rta="reset">Reset sample data</button></span>' +
+    '</div>' +
+    '<div class="rt-grid">' + cols + '</div>';
+}
+
+function rtRange() { var I = rtIds(), n = +rtState().rng; return n ? I.slice(-n) : I; }
+
+function rtReviewHTML() {
+  var R = rtRange(), I = rtIds(), N = R.length, last = R[N - 1];
+  var T = {};
+  R.forEach(function (n) { var s = rtSp(n); s.wrong.concat(s.imp).forEach(function (it) { var t = it[1]; if (t === "Teamwork" || t === "Other") return; (T[t] = T[t] || {})[n] = 1; }); });
+  var acts = []; I.forEach(function (n) { rtSp(n).act.forEach(function (a) { acts.push({ n: n, t: a[0], o: a[1], d: a[2], th: a[3] }); }); });
+  var rows = Object.keys(T).map(function (t) { return { t: t, n: Object.keys(T[t]).length, m: T[t] }; }).sort(function (a, b) { return b.n - a.n; });
+  var open = acts.filter(function (a) { return !a.d; }).sort(function (a, b) { return a.n - b.n; });
+  var maxAge = open.length ? last - open[0].n + 1 : 0;
+  var rng = rtState().rng;
+  var kpis = '<div class="rt-kpi v"><b>' + N + '</b><span>sprints reviewed</span></div>' +
+    '<div class="rt-kpi r"><b>' + rows.filter(function (r) { return r.n >= 2; }).length + '</b><span>problems raised in 2 or more sprints</span></div>' +
+    '<div class="rt-kpi a"><b>' + open.length + '</b><span>action items still open</span></div>' +
+    '<div class="rt-kpi r"><b>' + maxAge + '</b><span>sprints the oldest open action has waited</span></div>';
+  var themes = rows.length ? rows.map(function (r) {
+    var c = RT_TCOL[r.t] || "#5B3DF5", pct = Math.round(r.n / N * 100);
+    var strip = R.map(function (n) { return '<em class="' + (r.m[n] ? "on" : "") + '" title="Sprint ' + n + '">' + n + '</em>'; }).join("");
+    var rel = acts.filter(function (a) { return a.th === r.t; }), op = rel.filter(function (a) { return !a.d; }), dn = rel.filter(function (a) { return a.d; }), fix;
+    if (!rel.length) fix = '<span class="rt-fx none">No action item yet</span>';
+    else if (op.length) fix = '<span class="rt-fx bad">Action open since sprint ' + Math.min.apply(null, op.map(function (a) { return a.n; })) + '</span>';
+    else if (r.m[last] && last > Math.max.apply(null, dn.map(function (a) { return a.n; }))) fix = '<span class="rt-fx bad">Action done, but it came back</span>';
+    else fix = '<span class="rt-fx ok">Action done</span>';
+    return '<div class="rt-pr" style="--c:' + c + '"><div class="rt-ph"><b>' + esc(r.t) + '</b><span>Raised in ' + r.n + ' of ' + N + ' sprints</span></div><div class="rt-trk"><i style="width:' + pct + '%"></i></div><div class="rt-strip">' + strip + '</div>' + fix + '</div>';
+  }).join("") : '<p class="rt-empty">Add points under Went wrong or To improve to see patterns.</p>';
+  var openActs = open.length ? open.map(function (a) {
+    var age = last - a.n + 1, col = age >= 5 ? "#E5546D" : age >= 3 ? "#F2B705" : "#19B38A", w = Math.min(100, Math.round(age / Math.max(N, age) * 100));
+    return '<div class="rt-ag"><p>' + esc(a.t) + '</p><div class="rt-trk" style="--c:' + col + '"><i style="width:' + w + '%"></i></div><small>' + esc(a.o || "No owner") + ' \u00B7 ' + esc(a.th || "Other") + ' \u00B7 from sprint ' + a.n + ' \u00B7 open ' + age + (age === 1 ? " sprint" : " sprints") + '</small></div>';
+  }).join("") : '<p class="rt-empty">No open action items.</p>';
+  var lines = [];
+  R.forEach(function (n) {
+    var s = rtSp(n); lines.push("Sprint " + n + ":");
+    [["Went well", s.well], ["Went wrong", s.wrong], ["To improve", s.imp]].forEach(function (g) { g[1].forEach(function (it) { lines.push("- " + g[0] + ": " + it[0]); }); });
+    s.act.forEach(function (a) { lines.push("- Action: " + a[0] + " (" + (a[2] ? "done" : "open") + ")"); });
+  });
+  var prompt = "You are helping a Scrum Master review team retrospectives.\n\nBelow are the retro points from " + N + " sprints. Group the Went wrong and To improve points into themes, even when the wording differs. For each theme, list which sprints raised it and how many times. Then list the action items that are still open and how many sprints each has been open. Do not invent points that are not listed.\n\n" + lines.join("\n");
+  var o = function (v, t) { return '<option value="' + v + '"' + (rng === v ? " selected" : "") + '>' + t + '</option>'; };
+  return '<div class="rt-ctl"><label for="dxRtRng">Review</label>' +
+      '<select class="rt-sel" id="dxRtRng" data-rtsel="rng" aria-label="Sprints to review">' + o("3", "The last 3 sprints") + o("6", "The last 6 sprints") + o("12", "The last 12 sprints") + o("0", "All sprints") + '</select>' +
+      '<span class="rt-cnt">Sprints ' + R[0] + ' to ' + last + ' (' + N + ' sprints)</span></div>' +
+    '<div class="rt-kpis">' + kpis + '</div>' +
+    '<div class="rt-rv">' +
+      '<div class="rt-panel"><h3>Problems that keep coming back</h3><p class="pl-sub">Longest bar first. Each square is one sprint; a coloured square means the team raised it that sprint.</p>' + themes + '</div>' +
+      '<div>' +
+        '<div class="rt-panel"><h3>Action items still open</h3><p class="pl-sub">The longer the bar, the longer it has been open.</p>' + openActs +
+          '<div class="rt-leg"><span><i style="background:#19B38A"></i>1 to 2 sprints</span><span><i style="background:#F2B705"></i>3 to 4 sprints</span><span><i style="background:#E5546D"></i>5 or more</span></div></div>' +
+        '<div class="rt-ai"><h3>Let an AI group the points</h3><p>In a real team the wording differs each sprint (\u201CQA got the build late\u201D, \u201Ctesting started on day 9\u201D). Paste this into Claude or ChatGPT to group the points into themes, then check its counts against the chart.</p>' +
+          '<textarea class="pl-pr" id="dxRtPrompt" readonly aria-label="AI prompt">' + esc(prompt) + '</textarea>' +
+          '<div class="pl-row"><button type="button" class="pl-btn" data-rta="copy">Copy prompt</button><span id="dxRtCopied" class="pl-ok"></span></div></div>' +
+      '</div>' +
+    '</div>';
+}
+
+function rtInnerHTML() {
+  var tab = rtState().tab;
+  return '<div class="pl-tabs rt-tabs" role="tablist" aria-label="Retro views">' +
+      '<button type="button" class="pl-tab" role="tab" data-rta="tab" data-t="board" aria-selected="' + (tab === "board") + '">Retro board</button>' +
+      '<button type="button" class="pl-tab" role="tab" data-rta="tab" data-t="review" aria-selected="' + (tab === "review") + '">Review across sprints</button>' +
+    '</div>' +
+    (tab === "review" ? rtReviewHTML() : rtBoardHTML());
+}
+
+function retroHTML() {
+  return '<section class="card pl rt" id="dxRetro" aria-label="Sprint Retrospective Analyzer">' +
+    '<div class="pl-top">' +
+      '<div><span class="chip">' + ic("chal", 14, 2.2) + 'Try it here</span><h2>Sprint Retrospective Analyzer</h2>' +
+      '<p class="pl-sub" style="margin-bottom:0">Browse 12 sprints of retro points, then open the review to see which problems keep coming back and which actions are stuck.</p></div>' +
+      '<span class="pl-tot-badge">Sample team \u00B7 Project Harbor</span>' +
+    '</div>' +
+    '<div id="dxRtBody">' + rtInnerHTML() + '</div>' +
+    '<p class="pl-foot">The board and review use simple counting rules, not AI. Theme tags on the sample points were set by hand. Your changes are saved in this browser only, and <b>Reset sample data</b> brings the sample back.</p>' +
+  '</section>';
+}
+
+(function () {
+  if (document.getElementById("dxRtCss")) return;
+  var s = document.createElement("style");
+  s.id = "dxRtCss";
+  s.textContent = [
+    '#dx .rt-tabs{margin:4px 0 14px}',
+    '#dx .rt-bar{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin:0 0 14px;background:#F6F5FF;border:1px solid #E4E1F7;border-radius:14px;padding:9px 12px}',
+    '#dx .rt-bar label,#dx .rt-ctl label{font-weight:800;color:#6B6896;font-size:13.5px}',
+    '#dx .pl .rt-sel{border:1.5px solid #DDD8F5;border-radius:10px;padding:8px 10px;background:#fff;font:800 13.5px Manrope,sans-serif;color:#1B1740;min-width:220px;width:auto;flex:0 0 auto}',
+    '#dx .rt-nav{border:1.5px solid #DDD8F5;border-radius:10px;width:36px;height:36px;font:800 18px Manrope,sans-serif;color:#5B3DF5;background:#fff;cursor:pointer}',
+    '#dx .rt-nav:disabled{opacity:.35;cursor:default}',
+    '#dx .rt-nav:not(:disabled):hover{background:#ECE8FF}',
+    '#dx .rt-cnt{color:#6B6896;font-weight:700;font-size:13px}',
+    '#dx .rt-r{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}',
+    '#dx .rt-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:start}',
+    '#dx .rt-col{background:#fff;border:1px solid #E4E1F7;border-top:5px solid var(--c);border-radius:16px;padding:14px;min-width:0}',
+    '#dx .rt-col h3{font:800 16.5px/1.25 "Bricolage Grotesque",Manrope,sans-serif;margin:0;display:flex;justify-content:space-between;align-items:center;gap:8px;color:#1B1740}',
+    '#dx .rt-col h3 span{font:800 12px Manrope,sans-serif;background:var(--cb);color:var(--ct);border-radius:99px;padding:2px 9px}',
+    '#dx .rt-col>p{margin:2px 0 10px;color:#6B6896;font-size:12.5px;font-weight:600}',
+    '#dx .rt-card{background:var(--cb);border-radius:12px;padding:9px 11px;margin-bottom:7px;position:relative}',
+    '#dx .rt-card p{margin:0 26px 6px 0;font-weight:700;font-size:13.5px;color:#1B1740;line-height:1.4}',
+    '#dx .rt-tags{display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:11.5px}',
+    '#dx .rt-th{background:#fff;border:1px solid #E4E1F7;border-radius:99px;padding:1px 8px;font-weight:800;color:#6B6896}',
+    '#dx .rt-x{position:absolute;top:5px;right:5px;width:24px;height:24px;border:0;background:none;border-radius:8px;color:#6B6896;font-size:17px;line-height:1;cursor:pointer}',
+    '#dx .rt-x:hover{background:#fff;color:#C93A52}',
+    '#dx .rt-stat{border:0;cursor:pointer;font:800 11.5px Manrope,sans-serif;border-radius:99px;padding:2px 9px}',
+    '#dx .rt-stat.open{background:#FFF8E6;color:#6B4A00;border:1px solid #EFE0B4}',
+    '#dx .rt-stat.done{background:#D9F6EA;color:#0B6B51}',
+    '#dx .rt-add{display:grid;gap:6px;margin-top:8px}',
+    '#dx .rt-add input,#dx .rt-add select{width:100%;border:1.5px solid #DDD8F5;border-radius:10px;padding:8px 9px;background:#fff;font:600 13px Manrope,sans-serif;color:#1B1740}',
+    '#dx .rt-add .pl-btn{padding:8px 12px}',
+    '#dx .rt-empty{color:#6B6896;font-size:13px;font-weight:600;padding:4px 2px;margin:0}',
+    '#dx .rt-ctl{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:14px}',
+    '#dx .rt-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}',
+    '#dx .rt-kpi{background:#fff;border:1px solid #E4E1F7;border-radius:16px;padding:14px 16px}',
+    '#dx .rt-kpi b{display:block;font:800 30px/1.1 "Bricolage Grotesque",sans-serif;letter-spacing:-.03em}',
+    '#dx .rt-kpi span{color:#6B6896;font-weight:700;font-size:12.5px}',
+    '#dx .rt-kpi.r b{color:#C93A52}#dx .rt-kpi.a b{color:#B07A00}#dx .rt-kpi.v b{color:#5B3DF5}',
+    '#dx .rt-rv{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px;align-items:start}',
+    '#dx .rt-panel{background:#fff;border:1px solid #E4E1F7;border-radius:16px;padding:18px}',
+    '#dx .rt-panel h3,#dx .rt-ai h3{font:800 18px/1.25 "Bricolage Grotesque",Manrope,sans-serif;margin:0 0 4px;color:#1B1740}',
+    '#dx .rt-pr{padding:12px 0;border-top:1px solid #E4E1F7}',
+    '#dx .rt-pr:first-of-type{border-top:0;padding-top:0}',
+    '#dx .rt-ph{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}',
+    '#dx .rt-ph b{font-size:15px;color:#1B1740}',
+    '#dx .rt-ph span{color:#6B6896;font-weight:800;font-size:12.5px}',
+    '#dx .rt-trk{height:16px;background:#F6F5FF;border-radius:99px;overflow:hidden;margin:7px 0}',
+    '#dx .rt-trk i{display:block;height:100%;border-radius:99px;background:var(--c)}',
+    '#dx .rt-strip{display:flex;gap:3px}',
+    '#dx .rt-strip em{flex:1;max-width:30px;height:22px;border-radius:6px;background:#F6F5FF;font:800 10.5px/22px Manrope,sans-serif;text-align:center;color:#B2AED6;font-style:normal}',
+    '#dx .rt-strip em.on{background:var(--c);color:#fff}',
+    '#dx .rt-fx{display:inline-block;margin-top:8px;font-size:12px;font-weight:800;border-radius:99px;padding:3px 10px}',
+    '#dx .rt-fx.bad{background:#FFE4EC;color:#C93A52}#dx .rt-fx.ok{background:#D9F6EA;color:#0B6B51}#dx .rt-fx.none{background:#FFF8E6;color:#6B4A00}',
+    '#dx .rt-ag{padding:11px 0;border-top:1px solid #E4E1F7}',
+    '#dx .rt-ag:first-of-type{border-top:0;padding-top:0}',
+    '#dx .rt-ag p{margin:0;font-weight:700;font-size:13.5px;color:#1B1740}',
+    '#dx .rt-ag small{color:#6B6896;font-weight:700;font-size:12px}',
+    '#dx .rt-ag .rt-trk{height:11px;margin:6px 0 2px}',
+    '#dx .rt-leg{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:#6B6896;font-weight:700;margin-top:10px}',
+    '#dx .rt-leg i{display:inline-block;width:11px;height:11px;border-radius:4px;margin-right:5px;vertical-align:-1px}',
+    '#dx .rt-ai{margin-top:14px;background:#ECE8FF;border-radius:14px;padding:14px}',
+    '#dx .rt-ai p{margin:0 0 10px;color:#4B4778;font-size:13px;font-weight:600;line-height:1.45}',
+    '#dx .rt-ai .pl-pr{min-height:120px}',
+    '@media (max-width:1100px){#dx .rt-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#dx .rt-rv{grid-template-columns:minmax(0,1fr)}}',
+    '@media (max-width:700px){#dx .rt-grid,#dx .rt-kpis{grid-template-columns:minmax(0,1fr)}#dx .rt-r{margin-left:0}}'
+  ].join("\n");
+  document.head.appendChild(s);
+})();
+
+(function () {
+  var rootEl = document.getElementById("dx");
+  if (!rootEl) return;
+  function redraw() { var b = document.getElementById("dxRtBody"); if (b) b.innerHTML = rtInnerHTML(); }
+  rootEl.addEventListener("change", function (e) {
+    var t = e.target, k = t.dataset && t.dataset.rtsel;
+    if (!k) return;
+    var R = rtState();
+    if (k === "sp") R.cur = +t.value; else R.rng = t.value;
+    save(); redraw();
+  });
+  rootEl.addEventListener("keydown", function (e) {
+    if (e.key !== "Enter" || !e.target.matches("[data-rtin],[data-rtown]")) return;
+    e.preventDefault();
+    var btn = e.target.closest(".rt-add").querySelector("[data-rta='add']");
+    if (btn) btn.click();
+  });
+  rootEl.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-rta]");
+    if (!b || b.disabled) return;
+    var R = rtState(), a = b.dataset.rta, I = rtIds();
+    if (a === "tab") { R.tab = b.dataset.t; }
+    else if (a === "prev") { var i = I.indexOf(R.cur); if (i > 0) R.cur = I[i - 1]; }
+    else if (a === "next") { var j = I.indexOf(R.cur); if (j < I.length - 1) R.cur = I[j + 1]; }
+    else if (a === "new") { var n = I[I.length - 1] + 1; R.sprints[n] = { well: [], wrong: [], imp: [], act: [] }; R.cur = n; }
+    else if (a === "reset") { R.sprints = rtSample(); R.cur = 12; R.rng = "6"; }
+    else if (a === "del") { rtSp(R.cur)[b.dataset.k].splice(+b.dataset.r, 1); }
+    else if (a === "tog") { var it = rtSp(R.cur).act[+b.dataset.r]; it[2] = it[2] ? 0 : 1; }
+    else if (a === "add") {
+      var box = b.closest(".rt-add"), inp = box.querySelector("[data-rtin]"), v = inp.value.trim();
+      if (!v) { inp.focus(); return; }
+      var th = box.querySelector("[data-rtth]").value, k = b.dataset.k;
+      if (k === "act") rtSp(R.cur).act.push([v, box.querySelector("[data-rtown]").value.trim(), 0, th]);
+      else rtSp(R.cur)[k].push([v, th]);
+    }
+    else if (a === "copy") {
+      var ta = document.getElementById("dxRtPrompt"), c = document.getElementById("dxRtCopied");
+      if (!ta) return;
+      ta.select();
+      var done = function (m) { if (c) c.textContent = m; };
+      try { navigator.clipboard.writeText(ta.value).then(function () { done("Copied"); }, function () { done("Select the text and copy it"); }); } catch (err) { done("Select the text and copy it"); }
+      return;
+    }
+    save(); redraw();
   });
 })();
 
