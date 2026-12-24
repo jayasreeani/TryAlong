@@ -286,7 +286,13 @@ function kase(i) {
   var hasRetro = s === "scrum" && i === 2;
   var hasTool = hasPlanner || hasRetro;
 
-  var videoSection = hasTool
+  var vidSrc = (s === "scrum" && i === 0) ? "assets/videos/challenge1.mp4" : "";
+  var videoSection = vidSrc
+    ? '<section class="vid-real" aria-label="Video walkthrough">' +
+        '<video controls preload="metadata" playsinline poster="' + vidSrc.replace(".mp4", "_poster.jpg") + '"><source src="' + vidSrc + '" type="video/mp4">Your browser cannot play this video.</video>' +
+        '<p class="vr-cap">' + ic("play", 14) + 'Watch first: the real situation, how AI helped, and how to keep it safe (1:33).</p>' +
+      '</section>'
+    : hasTool
     ? '<section class="vid-slim" aria-label="Video walkthrough">' +
         '<div class="vs-thumb"><img src="assets/lesson_retro.jpg" alt="" aria-hidden="true"><span class="vs-play">' + ic("play", 18) + '</span></div>' +
         (hasRetro
@@ -947,6 +953,9 @@ function retroHTML() {
   s.id = "dxRtCss";
   s.textContent = [
     '#dx .rt-tabs{margin:4px 0 14px}',
+    '#dx .vid-real{background:#15123F;border-radius:20px;padding:10px;box-shadow:0 16px 36px rgba(21,18,63,.16)}',
+    '#dx .vid-real video{display:block;width:100%;aspect-ratio:16/9;border-radius:14px;background:#000}',
+    '#dx .vid-real .vr-cap{display:flex;align-items:center;gap:8px;margin:10px 6px 4px;color:#FFD84D;font:700 13.5px Manrope,sans-serif}',
     '#dx .rt-bar{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin:0 0 14px;background:#F6F5FF;border:1px solid #E4E1F7;border-radius:14px;padding:9px 12px}',
     '#dx .rt-bar label,#dx .rt-ctl label{font-weight:800;color:#6B6896;font-size:13.5px}',
     '#dx .pl .rt-sel{border:1.5px solid #DDD8F5;border-radius:10px;padding:8px 10px;background:#fff;font:800 13.5px Manrope,sans-serif;color:#1B1740;min-width:220px;width:auto;flex:0 0 auto}',
